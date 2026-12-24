@@ -23,11 +23,14 @@ the architecture docs.
   `src/` at the repository root.
 - Dependencies resolve from `https://github.com/corvnox/libs` (`corvnox-types`,
   `corvnox-text`, `corvnox-vt`).
-- Six integration test files with 30 tests; no unit tests in `src/`.
-- Implements a P0 subset: core screen model, SGR, modes, resets, queries, OSC
-  policy events, bounded replies/events, security defaults.
+- Twenty-seven integration test files with 114 tests; no unit tests in `src/`.
+- Implements a P0 subset: core screen model, horizontal margins, SGR, modes,
+  resets, queries (incl. XTGETTCAP/DECRQSS and policy-gated DECRQCRA checksums),
+  OSC policy events (incl. OSC 1 title), bounded replies/events, security
+  defaults, soft-wrap flags and primary scrollback/grid reflow on resize.
 - Not yet: workspace split into `crates/corvnox-kernel` + `crates/corvnox-input`,
-  graphics/media decode, renderer, selection/marks storage, reflow, full P1/P2.
+  XTCHECKSUM (`CSI Ps#y`), graphics/media decode, renderer, selection/marks
+  storage, full P1/P2.
 
 ## Documentation map
 

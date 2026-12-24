@@ -18,6 +18,9 @@ impl Screen {
         match mode {
             0 => {
                 self.clear_range(row, col, cols, attrs);
+                if col == 0 {
+                    self.grid.set_wrapped(row, false);
+                }
                 for r in row.saturating_add(1)..rows {
                     let _ = self.grid.fill_row(r, attrs);
                 }
@@ -27,7 +30,11 @@ impl Screen {
                 for r in 0..row {
                     let _ = self.grid.fill_row(r, attrs);
                 }
-                self.clear_range(row, 0, col.saturating_add(1), attrs);
+                let end = col.saturating_add(1).min(cols);
+                self.clear_range(row, 0, end, attrs);
+                if end >= cols {
+                    self.grid.set_wrapped(row, false);
+                }
                 self.damage.mark_full();
             }
             2 => {
@@ -46,11 +53,15 @@ impl Screen {
         let row = self.grid.cursor.row;
         let col = self.grid.cursor.col;
         let cols = self.grid.cols;
-        match mode {
-            0 => self.clear_range(row, col, cols, attrs),
-            1 => self.clear_range(row, 0, col.saturating_add(1), attrs),
-            2 => self.clear_range(row, 0, cols, attrs),
+        let (start, end) = match mode {
+            0 => (col.min(cols), cols),
+            1 => (0, col.saturating_add(1).min(cols)),
+            2 => (0, cols),
             _ => return,
+        };
+        self.clear_range(row, start, end, attrs);
+        if start == 0 && end >= cols {
+            self.grid.set_wrapped(row, false);
         }
         self.damage.mark_row(row);
     }
@@ -59,8 +70,12 @@ impl Screen {
         let attrs = self.erase_attrs();
         let row = self.grid.cursor.row;
         let start = self.grid.cursor.col;
-        let end = start.saturating_add(count).min(self.grid.cols);
+        let cols = self.grid.cols;
+        let end = start.saturating_add(count).min(cols);
         self.clear_range(row, start, end, attrs);
+        if start == 0 && end >= cols {
+            self.grid.set_wrapped(row, false);
+        }
         self.damage.mark_row(row);
     }
 
@@ -130,6 +145,7 @@ impl Screen {
         self.grid.cursor.row = 0;
         self.grid.cursor.col = 0;
         self.grid.pending_wrap = false;
+        self.grid.clear_wrapped();
         self.damage.mark_full();
     }
 }

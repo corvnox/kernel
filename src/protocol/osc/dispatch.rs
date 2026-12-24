@@ -9,7 +9,7 @@ use super::{color, handlers};
 
 pub(crate) fn dispatch(engine: &mut Engine, number: u32, payload: &[u8]) {
     match number {
-        0 | 2 => engine
+        0..=2 => engine
             .events
             .push(CoreEvent::TitleChanged(handlers::sanitize(
                 payload,

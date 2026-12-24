@@ -49,18 +49,33 @@ Read-only `contents` permission. No fuzz, deny, semver, or bench job yet.
 
 ## Test layout
 
-All current tests are integration tests in `tests/` (0 unit tests in `src/`):
+All current tests are integration tests in `tests/` (27 files, 114 tests; 0 unit tests in `src/`):
 
-- `tests/text_and_editing.rs` — printing, controls, wrap, clusters/charsets,
-  erase/insert/delete/BCE, margins/scrollback, wide invariants/resize.
-- `tests/modes_and_alt.rs` — private/ANSI modes, DECRQM, origin, alt screen,
-  DECSC/DECRC, XTSAVE/XTRESTORE, RIS/DECSTR, tabs, DECSCUSR.
-- `tests/sgr_and_osc.rs` — SGR forms, OSC events/sanitization, replies, DECRQCRA
-  policy, DCS/APC/iTerm2 no-op, hyperlink allowlist, clipboard limits.
-- `tests/security_limits.rs` — bounded queues, parser cap, clipboard event-only,
-  reply burst caps.
-- `tests/chunking.rs` — whole vs every byte split equivalence, invalid UTF-8.
-- `tests/fuzz_smoke.rs` — deterministic pseudo-random bytes, panic/split checks.
+- `tests/text_and_editing.rs` — printing, controls, wrap, clusters/charsets, BCE.
+- `tests/modes_and_alt.rs` — modes, DECRQM, origin/alt, DECSC/DECRC, RIS/DECSTR, tabs.
+- `tests/sgr_and_osc.rs` — SGR forms, canonical replies/policy, non-query DCS no-op.
+- `tests/osc.rs` — OSC events/sanitization (incl. OSC 1)/palette, hyperlink allowlist,
+  clipboard bounds.
+- `tests/wide_invariants.rs` — wide leader/continuation pairing on insert/delete/resize.
+- `tests/decrqcra.rs` — policy, bounds, attributes/trimming, undrawn/BCE.
+- `tests/decrqcra_screen.rs` — DEC mapping, alt/scrollback isolation, margins.
+- `tests/decrqcra_limits.rs` — id/hex clamping, budgets, chunks, bad syntax.
+- `tests/dcs_getcap.rs` — XTGETTCAP known/unknown names, malformed/empty
+  requests, raw name echo, capture cap, per-feed reply budget.
+- `tests/dcs_reqss.rs` — DECRQSS canonical SGR, margins, cursor style, unknown
+  settings, chunk splits, non-query DCS/APC no-op.
+- `tests/horizontal_margins.rs` — DECSLRM/`?69` gating, origin/DSR, cursor
+  motions, printing/wrapping, wide placeholders, autowrap off.
+- `tests/horizontal_margins_scroll.rs` — ICH/DCH/IL/DL and SU/SD rectangle
+  scrolling, seam repair, scrollback gating, reset/resize/alt lifecycle.
+- `tests/security_limits.rs`, `chunking.rs`, `fuzz_smoke.rs` — queue/parser caps,
+  clipboard events, byte-split equivalence, pseudo-random smoke.
+- `tests/golden_{text,cursor_margins,edit,reset,osc,sgr_queries,hostile,resize}.rs`
+  — hand-computed snapshots with whole/byte/chunk equivalence.
+- `tests/properties.rs` — deterministic pseudo-random feeds/resizes, invariants,
+  queue bounds and DECRQCRA policy/chunk independence.
+- `tests/reflow_{wrap,scrollback,lifecycle}.rs` — soft-wrap flags, reflow/repack,
+  cursor/pending wrap, wide degradation, lifecycle.
 
 ## License headers
 
@@ -82,5 +97,4 @@ See [`docs/en/40-standards/05-code-structure.md`](../../../docs/en/40-standards/
   lower/peer concepts only; keep `pub` minimal and document public items.
 - Add behavior tests under `tests/` with descriptive names; private unit tests
   may stay in-file behind `#[cfg(test)] mod tests`. Cover chunk splits (whole, one
-  byte, random), bounded queues/replies, malformed input, and wide invariants.
-  Update both `docs/en` and `docs/es`.
+  byte, random), bounded queues/replies, malformed input, wide invariants; update docs.

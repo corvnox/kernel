@@ -6,6 +6,7 @@ use alloc::vec::Vec;
 
 use crate::config::{Policy, TerminalConfig};
 use crate::events::{CoreEvent, EventQueue};
+use crate::protocol::dcs::DcsCapture;
 use crate::replies::ReplyQueue;
 use crate::screen::Screen;
 
@@ -18,6 +19,7 @@ pub(crate) struct Engine {
     pub(crate) events: EventQueue,
     pub(crate) replies: ReplyQueue,
     pub(crate) policy: Policy,
+    pub(crate) dcs: DcsCapture,
     replies_this_feed: usize,
 }
 
@@ -28,6 +30,7 @@ impl Engine {
             events: EventQueue::new(EVENT_QUEUE_CAPACITY),
             replies: ReplyQueue::new(REPLY_QUEUE_CAPACITY),
             policy: config.policy,
+            dcs: DcsCapture::new(),
             replies_this_feed: 0,
         }
     }
@@ -44,8 +47,12 @@ impl Engine {
         self.replies_this_feed = 0;
     }
 
+    pub(crate) fn reply_budget_exhausted(&self) -> bool {
+        self.replies_this_feed >= self.policy.max_replies_per_feed
+    }
+
     pub(crate) fn push_reply(&mut self, reply: Vec<u8>) {
-        if self.replies_this_feed >= self.policy.max_replies_per_feed {
+        if self.reply_budget_exhausted() {
             return;
         }
         self.replies_this_feed = self.replies_this_feed.saturating_add(1);

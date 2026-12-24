@@ -2,7 +2,6 @@
 
 //! Cursor positioning and DECSCUSR handlers.
 
-use corvnox_types::CellPos;
 use corvnox_vt::Params;
 
 use crate::engine::Engine;
@@ -64,55 +63,33 @@ fn move_down(engine: &mut Engine, count: usize) {
 }
 
 fn move_right(engine: &mut Engine, count: usize) {
+    let last = engine.screen.right_limit().saturating_sub(1);
     let grid = &mut engine.screen.grid;
-    let cols = grid.cols.saturating_sub(1);
-    grid.cursor.col = grid.cursor.col.saturating_add(count).min(cols);
+    grid.cursor.col = grid.cursor.col.saturating_add(count).min(last);
     grid.pending_wrap = false;
 }
 
 fn move_left(engine: &mut Engine, count: usize) {
+    let limit = engine.screen.left_limit();
     let grid = &mut engine.screen.grid;
-    grid.cursor.col = grid.cursor.col.saturating_sub(count);
+    grid.cursor.col = grid.cursor.col.saturating_sub(count).max(limit);
     grid.pending_wrap = false;
 }
 
 fn set_column(engine: &mut Engine, column: usize) {
-    let grid = &mut engine.screen.grid;
-    let cols = grid.cols.saturating_sub(1);
-    grid.cursor.col = column.saturating_sub(1).min(cols);
-    grid.pending_wrap = false;
+    engine
+        .screen
+        .set_indexed_cursor(None, Some(column.saturating_sub(1)));
 }
 
 fn set_row(engine: &mut Engine, row: usize) {
-    let grid = &mut engine.screen.grid;
-    let top = if grid.cursor.row >= grid.scroll_top {
-        grid.scroll_top
-    } else {
-        0
-    };
-    let bottom = if top == grid.scroll_top {
-        grid.scroll_bottom
-    } else {
-        grid.rows.saturating_sub(1)
-    };
-    grid.cursor.row = row.saturating_sub(1).max(top).min(bottom);
-    grid.pending_wrap = false;
+    engine
+        .screen
+        .set_indexed_cursor(Some(row.saturating_sub(1)), None);
 }
 
 fn set_position(engine: &mut Engine, params: &Params) {
-    let row = arg(params, 0, 1).max(1);
-    let col = arg(params, 1, 1).max(1);
-    let target_row = if engine.screen.modes.origin_mode {
-        engine
-            .screen
-            .grid
-            .scroll_top
-            .saturating_add(row.saturating_sub(1))
-            .min(engine.screen.grid.scroll_bottom)
-    } else {
-        row.saturating_sub(1)
-    };
-    engine
-        .screen
-        .set_cursor(CellPos::new(target_row, col.saturating_sub(1)));
+    let row = arg(params, 0, 1).max(1).saturating_sub(1);
+    let col = arg(params, 1, 1).max(1).saturating_sub(1);
+    engine.screen.set_indexed_cursor(Some(row), Some(col));
 }

@@ -38,15 +38,17 @@ impl Screen {
         if self.grid.pending_wrap {
             self.wrap_next_line();
         }
-        if width == 2 && self.grid.cursor.col.saturating_add(1) >= cols && self.grid.cursor.col > 0
-        {
+        let mut right = self.right_limit();
+        if width == 2 && self.grid.cursor.col.saturating_add(1) >= right {
             if self.modes.auto_wrap {
+                self.write_print_placeholder();
                 self.wrap_next_line();
+                right = self.right_limit();
             } else {
                 return;
             }
         }
-        if width == 2 && self.grid.cursor.col.saturating_add(1) >= cols {
+        if width == 2 && self.grid.cursor.col.saturating_add(1) >= right {
             return;
         }
 
@@ -75,9 +77,9 @@ impl Screen {
         self.damage.mark_row(row);
 
         let next = col.saturating_add(usize::from(width));
-        if next >= cols {
-            self.grid.cursor.col = cols.saturating_sub(1);
-            self.grid.pending_wrap = true;
+        if next >= right {
+            self.grid.cursor.col = right.saturating_sub(1);
+            self.grid.pending_wrap = self.modes.auto_wrap;
         } else {
             self.grid.cursor.col = next;
             self.grid.pending_wrap = false;
@@ -106,7 +108,10 @@ impl Screen {
             return false;
         }
         let new_width = updated.width();
-        if new_width >= 2 && old_width < 2 && pos.col.saturating_add(1) >= self.grid.cols {
+        if new_width >= 2
+            && old_width < 2
+            && pos.col.saturating_add(1) >= self.right_limit_at(pos.col)
+        {
             return false;
         }
         let Ok(new_id) = self.clusters.try_intern(updated) else {
@@ -150,7 +155,8 @@ impl Screen {
     }
 
     fn adjust_width_growth(&mut self, pos: CellPos, old_width: u8, new_width: u8) {
-        if new_width < 2 || old_width >= 2 || pos.col.saturating_add(1) >= self.grid.cols {
+        let limit = self.right_limit_at(pos.col);
+        if new_width < 2 || old_width >= 2 || pos.col.saturating_add(1) >= limit {
             return;
         }
         let attrs = self
@@ -168,8 +174,8 @@ impl Screen {
             && !self.grid.pending_wrap
         {
             let next = pos.col.saturating_add(2);
-            if next >= self.grid.cols {
-                self.grid.cursor.col = self.grid.cols.saturating_sub(1);
+            if next >= limit {
+                self.grid.cursor.col = limit.saturating_sub(1);
                 self.grid.pending_wrap = true;
             } else {
                 self.grid.cursor.col = next;
@@ -179,8 +185,10 @@ impl Screen {
     }
 
     fn wrap_next_line(&mut self) {
+        let row = self.grid.cursor.row;
+        self.grid.set_wrapped(row, true);
         self.index_down();
-        self.grid.cursor.col = 0;
+        self.grid.cursor.col = self.grid.left_margin;
         self.grid.pending_wrap = false;
     }
 }

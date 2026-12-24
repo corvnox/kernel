@@ -69,6 +69,18 @@ fn set_private(engine: &mut Engine, mode: u32, enabled: bool) {
                 engine.screen.restore_cursor();
             }
         }
+        6 => {
+            if engine.screen.modes.origin_mode() != enabled {
+                let _ = engine.screen.modes.set_private(6, enabled);
+                engine.screen.home_cursor();
+            }
+        }
+        69 => {
+            if !enabled {
+                engine.screen.reset_horizontal_margins();
+            }
+            let _ = engine.screen.modes.set_private(69, enabled);
+        }
         _ => {
             let _ = engine.screen.modes.set_private(mode, enabled);
         }

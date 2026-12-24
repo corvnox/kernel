@@ -9,9 +9,8 @@
   `rust-version = "1.100"`, licencia `GPL-3.0-or-later`.
 - `#![no_std]`, `#![forbid(unsafe_code)]`, `extern crate alloc`.
 - Lints: `unsafe_code = "forbid"`, `clippy::all` en warn (CI agrega `-D warnings`).
-- `Cargo.lock` está versionado y fija las dependencias git; sin dependencias de terceros.
-- `deny.toml` permite `GPL-3.0-or-later`, deniega versiones múltiples y crates
-  yanked; es configuración de política, no la ejecuta el CI.
+- `Cargo.lock` está versionado y fija las dependencias git; sin deps de terceros.
+- `deny.toml` permite `GPL-3.0-or-later`, deniega versiones múltiples/yanked; política, no la ejecuta el CI.
 
 ## Dependencias (git)
 
@@ -22,9 +21,8 @@
 | `corvnox-types` | `corvnox/libs` | `Attrs`, colores, `CellPos`, `CellSize` |
 
 Dirección: `corvnox-kernel` -> `corvnox-vt` -> `corvnox-text` -> `corvnox-types`,
-con aristas directas del kernel a `corvnox-text` y `corvnox-types`. Se resuelven
-desde el repositorio separado `corvnox/libs`; este repositorio es un único paquete
-raíz, no un workspace de Cargo con miembros.
+con aristas directas del kernel a `corvnox-text`/`corvnox-types`; se resuelven
+desde `corvnox/libs`; este repositorio es un paquete raíz, no un workspace.
 
 ## Comandos
 
@@ -42,27 +40,38 @@ sobre el único paquete. Para una comprobación local rápida quitá `-- --check
 
 ## CI
 
-`.github/workflows/ci.yml` se ejecuta en pushes a `main` y pull requests:
-`ubuntu-latest`, `actions/checkout` y `dtolnay/rust-toolchain` fijados por SHA,
-toolchain `1.100.0` con `rustfmt` y `clippy`, y luego los tres comandos de arriba.
-Permiso `contents` de solo lectura. Aún no hay jobs de fuzz, deny, semver ni
-benchmarks.
+`.github/workflows/ci.yml` corre en pushes a `main` y PRs: `ubuntu-latest`,
+`actions/checkout` y `dtolnay/rust-toolchain` fijados por SHA, toolchain `1.100.0`
+con `rustfmt`/`clippy` y los tres comandos de arriba. Permiso `contents` de solo
+lectura. Aún no hay jobs de fuzz, deny, semver ni benchmarks.
 
 ## Layout de pruebas
 
-Todas las pruebas actuales son de integración en `tests/` (0 unitarias en `src/`):
+Todas las pruebas actuales son de integración en `tests/` (27 archivos, 114 pruebas; 0 unitarias en `src/`):
 
-- `tests/text_and_editing.rs` — impresión, controles, wrap, clústeres/charsets,
-  borrado/inserción/eliminación/BCE, márgenes/scrollback, anchos/resize.
-- `tests/modes_and_alt.rs` — modos privados/ANSI, DECRQM, origen, pantalla alt,
-  DECSC/DECRC, XTSAVE/XTRESTORE, RIS/DECSTR, tabs, DECSCUSR.
-- `tests/sgr_and_osc.rs` — formas SGR, eventos OSC/saneo, respuestas, política
-  DECRQCRA, no-op DCS/APC/iTerm2, allowlist de hipervínculos, límites clipboard.
-- `tests/security_limits.rs` — colas acotadas, tope del parser, clipboard solo
-  evento, topes de ráfagas de respuestas.
-- `tests/chunking.rs` — equivalencia completo vs cada byte, UTF-8 inválido.
-- `tests/fuzz_smoke.rs` — bytes pseudoaleatorios deterministas, chequeo de pánico
-  y división en chunks.
+- `tests/text_and_editing.rs` — impresión, controles, wrap, clústeres/charsets, BCE.
+- `tests/modes_and_alt.rs` — modos, DECRQM, origen/alt, DECSC/DECRC, RIS/DECSTR, tabs.
+- `tests/sgr_and_osc.rs` — formas SGR, respuestas/política, no-op DCS.
+- `tests/osc.rs` — eventos OSC/saneo (incl. OSC 1)/paleta, allowlist de hipervínculos,
+  límites de clipboard.
+- `tests/wide_invariants.rs` — emparejamiento líder/continuación en insert/delete/resize.
+- `tests/decrqcra.rs` — política, límites, atributos/recorte, no dibujadas/BCE.
+- `tests/decrqcra_screen.rs` — mapeo DEC, aislamiento alt/scrollback, márgenes.
+- `tests/decrqcra_limits.rs` — id/hex clamp, presupuestos, chunks, sintaxis.
+- `tests/dcs_getcap.rs` — XTGETTCAP conocidos/desconocidos, malformados/vacíos, eco, tope/presupuesto.
+- `tests/dcs_reqss.rs` — DECRQSS SGR canónico, márgenes, cursor, desconocidos, chunks, no-op.
+- `tests/horizontal_margins.rs` — DECSLRM/`?69`, origen/DSR, movimientos de
+  cursor, impresión/wrap, placeholders anchos, autowrap off.
+- `tests/horizontal_margins_scroll.rs` — scroll rectangular ICH/DCH/IL/DL y
+  SU/SD, costuras, scrollback, reset/resize/alt.
+- `tests/security_limits.rs`, `chunking.rs`, `fuzz_smoke.rs` — colas/topes, clipboard,
+  equivalencia por byte y humo pseudoaleatorio.
+- `tests/golden_{text,cursor_margins,edit,reset,osc,sgr_queries,hostile,resize}.rs`
+  — snapshots calculados a mano con equivalencia completo/byte/chunks.
+- `tests/properties.rs` — feeds/resizes pseudoaleatorios, invariantes, topes y
+  independencia de chunks/política DECRQCRA.
+- `tests/reflow_{wrap,scrollback,lifecycle}.rs` — soft-wrap, reflow/repack,
+  cursor/pending wrap, anchos y ciclo.
 
 ## Cabeceras de licencia
 

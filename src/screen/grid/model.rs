@@ -19,7 +19,10 @@ pub(crate) struct Grid {
     pub(crate) cursor: Cursor,
     pub(crate) scroll_top: usize,
     pub(crate) scroll_bottom: usize,
+    pub(crate) left_margin: usize,
+    pub(crate) right_margin: usize,
     pub(crate) pending_wrap: bool,
+    pub(crate) wrapped: Vec<bool>,
     pub(crate) tabs: Vec<bool>,
 }
 
@@ -35,7 +38,10 @@ impl Grid {
             cursor: Cursor::default(),
             scroll_top: 0,
             scroll_bottom: rows - 1,
+            left_margin: 0,
+            right_margin: cols - 1,
             pending_wrap: false,
+            wrapped: vec![false; rows],
             tabs: super::tabs::default_tabs(cols),
         }
     }
@@ -64,13 +70,17 @@ impl Grid {
         true
     }
 
-    pub(crate) fn row_cells(&self, row: usize) -> Option<Vec<Cell>> {
+    pub(crate) fn row_slice(&self, row: usize) -> Option<&[Cell]> {
         if row >= self.rows {
             return None;
         }
         let start = row.checked_mul(self.cols)?;
         let end = start.checked_add(self.cols)?;
-        self.cells.get(start..end).map(<[Cell]>::to_vec)
+        self.cells.get(start..end)
+    }
+
+    pub(crate) fn row_cells(&self, row: usize) -> Option<Vec<Cell>> {
+        self.row_slice(row).map(<[Cell]>::to_vec)
     }
 
     pub(crate) fn set_row(&mut self, row: usize, source: &[Cell]) -> bool {
@@ -106,11 +116,17 @@ impl Grid {
         for cell in cells {
             cell.clear(attrs);
         }
+        self.set_wrapped(row, false);
         true
     }
 
-    pub(crate) fn reset_margins(&mut self) {
+    pub(crate) fn reset_vertical_margins(&mut self) {
         self.scroll_top = 0;
         self.scroll_bottom = self.rows.saturating_sub(1);
+    }
+
+    pub(crate) fn reset_horizontal_margins(&mut self) {
+        self.left_margin = 0;
+        self.right_margin = self.cols.saturating_sub(1);
     }
 }

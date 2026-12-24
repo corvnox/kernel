@@ -42,14 +42,15 @@ impl Grid {
         self.cols.saturating_sub(1)
     }
 
-    pub(crate) fn previous_tab_stop(&self, col: usize) -> usize {
+    pub(crate) fn previous_tab_stop(&self, col: usize, limit: usize) -> usize {
         let mut current = col.min(self.cols);
-        while current > 0 {
+        let floor = limit.min(current);
+        while current > floor {
             current -= 1;
             if self.tabs.get(current).copied().unwrap_or(false) {
                 return current;
             }
         }
-        0
+        floor
     }
 }

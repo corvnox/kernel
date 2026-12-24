@@ -7,7 +7,7 @@ use corvnox_vt::Params;
 use crate::engine::Engine;
 
 use super::param::arg;
-use super::{cursor, edit, modes, queries};
+use super::{cursor, decrqcra, edit, modes, queries};
 
 pub(crate) fn dispatch(
     engine: &mut Engine,
@@ -33,10 +33,9 @@ fn dispatch_standard(engine: &mut Engine, params: &Params, intermediates: &[u8],
         engine.screen.soft_reset();
         return;
     }
-    if intermediates == b"$" && final_byte == b'y' {
-        if engine.policy.decrqcra {
-            // DECRQCRA is policy-gated; the current milestone never emits
-            // unsolicited screen checksums.
+    if intermediates == b"*" && final_byte == b'y' {
+        if engine.policy.decrqcra && !engine.reply_budget_exhausted() {
+            decrqcra::dispatch(engine, params);
         }
         return;
     }
@@ -51,7 +50,13 @@ fn dispatch_standard(engine: &mut Engine, params: &Params, intermediates: &[u8],
         b'@' | b'P' => edit::dispatch_chars(engine, params, final_byte),
         b'L' | b'M' | b'S' | b'T' => edit::dispatch_lines(engine, params, final_byte),
         b'r' => edit::set_margins(engine, params),
-        b's' => engine.screen.save_cursor(),
+        b's' => {
+            if engine.screen.modes.left_right_margin() {
+                edit::set_horizontal_margins(engine, params);
+            } else {
+                engine.screen.save_cursor();
+            }
+        }
         b'u' => engine.screen.restore_cursor(),
         b'g' => engine.screen.clear_tab_stop(params.value(0, 0)),
         b'I' => engine.screen.tab_forward(arg(params, 0, 1).max(1)),
