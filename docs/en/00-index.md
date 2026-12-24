@@ -59,6 +59,12 @@ Direction: `corvnox-kernel` -> `corvnox-vt` -> `corvnox-text` -> `corvnox-types`
 repository consumes the kernel today. Target consumers (`corvnox-render`,
 session/daemon, CLI, web core) are roadmap members.
 
+## Benchmarks
+
+Baseline with `cargo bench` (optimized, local run): `screen` 6.24 MiB/s,
+`input` 15.32 MiB/s, `scroll` 122,998 lines/s. Targets live in `benches/`;
+the `cargo-fuzz` screen target is under `fuzz/fuzz_screen.rs`.
+
 ## License
 
 - Code: `GPL-3.0-or-later` (`../LICENSE`, `../NOTICE`).

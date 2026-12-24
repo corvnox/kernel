@@ -1,0 +1,20 @@
+[package]
+name = "corvnox-kernel-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+corvnox-kernel = { path = ".." }
+
+[[bin]]
+name = "fuzz_screen"
+path = "fuzz_screen.rs"
+doc = false
+bench = false

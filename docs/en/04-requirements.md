@@ -83,9 +83,9 @@ queues/budgets are bounded. See [security and testing](05-security-testing.md).
 ## Testing strategy and coverage
 
 - `cargo test --workspace`: 114 integration tests in 27 files (0 unit tests),
-  including golden snapshots and deterministic properties alongside protocol/reset/reflow suites.
-- Hand-written tests only: no `proptest`/`cargo-fuzz`, differential/conformance suites,
-  PTY/app matrix, or benchmarks yet.
+  including golden snapshots, deterministic fuzz smoke and property checks.
+- `cargo-fuzz` target `fuzz/fuzz_screen.rs` checks; benchmarks baseline is in
+  `00-index`; differential/conformance and PTY/app matrix remain pending.
 
 ## Next milestones
 

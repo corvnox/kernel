@@ -60,6 +60,12 @@ Dirección: `corvnox-kernel` -> `corvnox-vt` -> `corvnox-text` -> `corvnox-types
 de este repositorio consume hoy al kernel. Los consumidores objetivo
 (`corvnox-render`, sesión/daemon, CLI, web core) son miembros del roadmap.
 
+## Benchmarks
+
+Base con `cargo bench` (optimizado, corrida local): `screen` 6,24 MiB/s,
+`input` 15,32 MiB/s, `scroll` 122.998 líneas/s. Objetivos en `benches/`;
+el objetivo `cargo-fuzz` de pantalla está en `fuzz/fuzz_screen.rs`.
+
 ## Licencia
 
 - Código: `GPL-3.0-or-later` (`../LICENSE`, `../NOTICE`).

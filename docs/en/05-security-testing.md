@@ -53,9 +53,9 @@ encoding, IPC/plugins/agents, config parsing, and persistence.
 - Hand-written invariants: wide leader/continuation pairing checks in
   `wide_invariants.rs`; reset and queue-size assertions elsewhere.
 - Golden transcripts (`tests/golden_*.rs`) and deterministic properties
-  (`tests/properties.rs`) check snapshots, chunk equivalence, and invariants;
-  `proptest`/`cargo-fuzz`, differential/conformance suites, PTY/app matrix,
-  Miri/coverage/benchmarks are absent; `cargo deny` is not in CI.
+  (`tests/properties.rs`) check snapshots, chunk equivalence, invariants;
+  `fuzz/fuzz_screen.rs` exists and benchmarks baseline is in `00-index`;
+  conformance, PTY matrix, Miri/coverage are absent; `cargo deny` is not in CI.
 
 ## Known gaps and not-yet defenses
 
