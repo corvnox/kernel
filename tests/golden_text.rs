@@ -63,8 +63,10 @@ fn autowrap_off_overwrites_last_column_snapshot() {
 
     let mut terminal = corvnox_kernel::Terminal::new(config);
     terminal.feed(stream);
-    let mut modes = ModeSnapshot::default();
-    modes.auto_wrap = false;
+    let modes = ModeSnapshot {
+        auto_wrap: false,
+        ..ModeSnapshot::default()
+    };
     assert_eq!(
         snapshot(&mut terminal),
         Snapshot {

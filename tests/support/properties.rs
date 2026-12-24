@@ -137,10 +137,7 @@ pub fn random_stream(seed: u64, len: usize) -> Vec<u8> {
         if rng.below(8) == 0 {
             out.push(rng.byte());
         } else {
-            let token = TOKENS
-                .get(rng.below(TOKENS.len()))
-                .copied()
-                .unwrap_or(b"x");
+            let token = TOKENS.get(rng.below(TOKENS.len())).copied().unwrap_or(b"x");
             out.extend_from_slice(token);
         }
     }
@@ -168,8 +165,18 @@ pub fn assert_invariants(terminal: &Terminal, scrollback_max: usize) {
     let size = screen.size();
     assert!(size.cols >= 1 && size.rows >= 1);
     let cursor = screen.cursor();
-    assert!(cursor.row < size.rows, "cursor row {} >= {}", cursor.row, size.rows);
-    assert!(cursor.col < size.cols, "cursor col {} >= {}", cursor.col, size.cols);
+    assert!(
+        cursor.row < size.rows,
+        "cursor row {} >= {}",
+        cursor.row,
+        size.rows
+    );
+    assert!(
+        cursor.col < size.cols,
+        "cursor col {} >= {}",
+        cursor.col,
+        size.cols
+    );
     assert!(screen.scrollback_len() <= scrollback_max);
     assert_wide_invariants(terminal);
 }

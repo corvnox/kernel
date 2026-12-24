@@ -47,13 +47,13 @@ persistencia.
   tamaño `1..=len`; filas, eventos y respuestas deben coincidir;
   `tests/decrqcra_limits.rs` compara respuestas DECRQCRA completo vs chunks.
   `tests/fuzz_smoke.rs` alimenta 60 blobs pseudoaleatorios de 96 bytes y compara completo contra chunks de 3.
-- Las pruebas de integración cubren texto/edición/anchos, reflow/soft-wrap,
-  márgenes/scroll rectangular, modos/alt/resets, SGR/OSC/DCS/DECRQCRA/seguridad (90 pruebas, 0 unitarias).
+- Cubren texto/edición/anchos, reflow, márgenes/scroll, modos/resets, SGR/OSC/DCS/
+  DECRQCRA, snapshots dorados, propiedades y seguridad (114 pruebas, 0 unitarias).
 - Invariantes escritos a mano: emparejamiento líder/continuación en
-  `text_and_editing.rs`; aserciones de reset y tamaño de colas en el resto.
-- Aún ausentes: propiedades `proptest` (reflow/daño/reset), objetivos `cargo-fuzz`,
-  transcripciones doradas, suites diferenciales/conformance, matriz PTY/apps,
-  Miri/cobertura/benchmarks. `deny.toml` existe pero CI no ejecuta `cargo deny`.
+  `wide_invariants.rs`; aserciones de reset y tamaño de colas en el resto.
+- Doradas (`tests/golden_*.rs`) y propiedades (`tests/properties.rs`) validan
+  snapshots, chunks e invariantes; faltan `proptest`/`cargo-fuzz`, conformance,
+  matriz PTY/apps, Miri/benchmarks y `cargo deny` en CI.
 
 ## Brechas conocidas y defensas pendientes
 

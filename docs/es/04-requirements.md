@@ -83,15 +83,15 @@ primaria, y colas/presupuestos están acotados. Ver [seguridad y pruebas](05-sec
 
 ## Estrategia de pruebas y cobertura
 
-- `cargo test --workspace`: 90 pruebas de integración en 16 archivos (0 unitarias) que cubren
-  texto/edición/anchos, márgenes/scroll rectangular, modos/alt/resets/tabs, SGR/OSC/DCS/
-  DECRQCRA/seguridad, límites, reflow/soft-wrap, scrollback/cursor, chunks y fuzz smoke.
-- Cobertura de integración escrita a mano; aún no hay `proptest`, `cargo-fuzz`, snapshots dorados, diferenciales/conformance, matriz PTY/apps ni benchmarks.
+- `cargo test --workspace`: 114 pruebas de integración en 27 archivos (0 unitarias),
+  con snapshots dorados y propiedades deterministas además de suites de protocolo/reset/reflow.
+- Pruebas escritas a mano: aún no hay `proptest`/`cargo-fuzz`, suites diferenciales/
+  conformance, matriz PTY/apps ni benchmarks.
 
 ## Próximos hitos
 
-1. Completar semántica P0 y matriz de reset/consultas; agregar pruebas doradas de
-   splits, pruebas de tabla de reset/propiedades (daño, anchos, reset) y fuzz.
+1. Agregar propiedades de equivalencia de daño/reset, objetivos `cargo-fuzz`
+   y bases diferenciales/conformance (vttest/esctest2/tack), luego matriz PTY/apps.
 2. Dividir el workspace objetivo y agregar `corvnox-input` (teclado/mouse/pegado/
    foco/IME) con pruebas de matriz de teclas y pila acotada.
 3. Agregar almacenamiento de marcas/selección, contrato de vista/lectura del

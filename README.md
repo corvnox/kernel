@@ -16,7 +16,7 @@ async-runtime, clock, or plugin dependencies.
 - `src/{config,events,replies}.rs` — configuration and bounded queues.
 - `tests/` — integration tests for text, editing, modes/alt, SGR/OSC/replies,
   DCS queries (XTGETTCAP/DECRQSS), DECRQCRA checksums, margins, reflow/wrap,
-  chunking/fuzz.
+  golden snapshots, properties, chunking/fuzz.
 
 Dependencies resolve from `https://github.com/corvnox/libs` (`corvnox-types`,
 `corvnox-text`, `corvnox-vt`) and are pinned in `Cargo.lock`; there are no

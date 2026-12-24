@@ -48,12 +48,14 @@ encoding, IPC/plugins/agents, config parsing, and persistence.
   comparing whole input with 3-byte splits and asserting replies `<= 64` without panics.
 - Behavioral integration tests cover text/editing/wide invariants, horizontal
   margins/rectangle scrolling, modes/alt/resets, SGR/OSC/palette/DCS queries,
-  DECRQCRA checksums/limits, reflow/wrap lifecycle, and security limits (90 tests, 0 unit tests).
+  DECRQCRA checksums/limits, reflow/wrap lifecycle, golden snapshots,
+  deterministic properties, and security limits (114 tests, 0 unit tests).
 - Hand-written invariants: wide leader/continuation pairing checks in
-  `text_and_editing.rs`; reset and queue-size assertions elsewhere.
-- Not yet present: `proptest` properties (reflow/damage/reset), `cargo-fuzz`
-  targets, golden transcripts, differential/conformance suites, PTY/app matrix,
-  Miri/coverage/benchmarks. `deny.toml` exists but CI does not run `cargo deny`.
+  `wide_invariants.rs`; reset and queue-size assertions elsewhere.
+- Golden transcripts (`tests/golden_*.rs`) and deterministic properties
+  (`tests/properties.rs`) check snapshots, chunk equivalence, and invariants;
+  `proptest`/`cargo-fuzz`, differential/conformance suites, PTY/app matrix,
+  Miri/coverage/benchmarks are absent; `cargo deny` is not in CI.
 
 ## Known gaps and not-yet defenses
 

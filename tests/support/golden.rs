@@ -2,9 +2,7 @@
 
 //! Golden snapshot and whole-vs-chunked equivalence helpers.
 
-use corvnox_kernel::{
-    Cell, CellWidth, CoreEvent, Modes, MouseMode, Terminal, TerminalConfig,
-};
+use corvnox_kernel::{Cell, CellWidth, CoreEvent, Modes, MouseMode, Terminal, TerminalConfig};
 use corvnox_types::CellPos;
 
 /// Public mode getters captured as a comparable plain data snapshot.
@@ -105,9 +103,7 @@ pub fn snapshot(terminal: &mut Terminal) -> Snapshot {
         let lines = (0..size.rows)
             .map(|row| screen.row_text(row).trim_end().to_string())
             .collect();
-        let wrapped = (0..size.rows)
-            .map(|row| screen.row_wrapped(row))
-            .collect();
+        let wrapped = (0..size.rows).map(|row| screen.row_wrapped(row)).collect();
         (
             size.cols,
             size.rows,
@@ -169,9 +165,7 @@ pub fn assert_wide_invariants(terminal: &Terminal) {
                 CellWidth::Wide => {
                     let next = col.saturating_add(1);
                     assert!(next < size.cols, "wide at row {row} col {col}");
-                    let width = screen
-                        .cell(CellPos::new(row, next))
-                        .map(Cell::width);
+                    let width = screen.cell(CellPos::new(row, next)).map(Cell::width);
                     assert_eq!(width, Some(CellWidth::Continuation));
                 }
                 CellWidth::Continuation => {

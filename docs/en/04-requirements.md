@@ -82,16 +82,15 @@ queues/budgets are bounded. See [security and testing](05-security-testing.md).
 
 ## Testing strategy and coverage
 
-- `cargo test --workspace`: 90 integration tests in 16 files (0 unit tests)
-  covering text/editing/wide, horizontal margins/rectangle scrolling, modes/alt/
-  resets/tabs, SGR/OSC/DCS queries/DECRQCRA checksums/security, limits, soft-wrap
-  reflow/scrollback/cursor/lifecycle, chunk splits, fuzz smoke.
-- Coverage is hand-written integration tests; no `proptest`, `cargo-fuzz`, golden snapshots, differential/conformance suites, PTY/app matrix, or benchmarks yet.
+- `cargo test --workspace`: 114 integration tests in 27 files (0 unit tests),
+  including golden snapshots and deterministic properties alongside protocol/reset/reflow suites.
+- Hand-written tests only: no `proptest`/`cargo-fuzz`, differential/conformance suites,
+  PTY/app matrix, or benchmarks yet.
 
 ## Next milestones
 
-1. Complete P0 semantics/reset/query matrix; add golden chunk-split tests,
-   reset-table/property tests (damage, wide, reset), and fuzz targets.
+1. Add damage-equivalence/reset-table properties, `cargo-fuzz` targets, and
+   differential/conformance baselines (vttest/esctest2/tack), then PTY/app matrix.
 2. Split the target workspace and add `corvnox-input` (keyboard/mouse/paste/
    focus/IME) with key-matrix and bounded-stack tests.
 3. Add marks/selection storage, read-only view/renderer contract, and

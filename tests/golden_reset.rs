@@ -26,10 +26,7 @@ fn default_config() -> TerminalConfig {
 }
 
 fn expected_replies() -> Vec<Vec<u8>> {
-    vec![
-        b"\x1bP1$r1;3r\x1b\\".to_vec(),
-        b"\x1bP0$r\x1b\\".to_vec(),
-    ]
+    vec![b"\x1bP1$r1;3r\x1b\\".to_vec(), b"\x1bP0$r\x1b\\".to_vec()]
 }
 
 #[test]

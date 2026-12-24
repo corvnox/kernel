@@ -23,7 +23,7 @@ los documentos de arquitectura.
   `src/` en la raíz del repositorio.
 - Las dependencias se resuelven desde `https://github.com/corvnox/libs`
   (`corvnox-types`, `corvnox-text`, `corvnox-vt`).
-- Dieciséis archivos de pruebas de integración con 90 pruebas; sin pruebas
+- Veintisiete archivos de pruebas de integración con 114 pruebas; sin pruebas
   unitarias en `src/`.
 - Implementa un subconjunto P0: modelo de pantalla, márgenes horizontales, SGR,
   modos, resets, consultas (incl. XTGETTCAP/DECRQSS y checksums DECRQCRA con

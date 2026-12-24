@@ -47,31 +47,31 @@ lectura. Aún no hay jobs de fuzz, deny, semver ni benchmarks.
 
 ## Layout de pruebas
 
-Todas las pruebas actuales son de integración en `tests/` (16 archivos, 90 pruebas; 0 unitarias en `src/`):
+Todas las pruebas actuales son de integración en `tests/` (27 archivos, 114 pruebas; 0 unitarias en `src/`):
 
-- `tests/text_and_editing.rs` — impresión, controles, wrap, clústeres/charsets,
-  borrado/inserción/eliminación/BCE, márgenes/scrollback, anchos/resize.
-- `tests/modes_and_alt.rs` — modos privados/ANSI, DECRQM, origen, pantalla alt,
-  DECSC/DECRC, XTSAVE/XTRESTORE, RIS/DECSTR, tabs, DECSCUSR.
-- `tests/sgr_and_osc.rs` — formas SGR, eventos OSC/saneo (incl. OSC 1),
-  respuestas/política, no-op DCS/APC/iTerm2 no-query, allowlist/hiperlímites.
-- `tests/decrqcra.rs` — política, respuesta/negación, límites de rectángulo,
-  vacío/invertido en cero, atributos/espacios extendidos/primera fila, no dibujadas/BCE.
-- `tests/decrqcra_screen.rs` — mapeo 8 bits DEC/charsets/anchas, aislamiento de
-  alt/scrollback, defaults/clamping, modo origen con ambos márgenes.
-- `tests/decrqcra_limits.rs` — eco de id/clamp u16, hex con ceros/wrap u16,
-  presupuesto por feed/tope de respuestas, chunks, sintaxis malformada/privada/antigua.
+- `tests/text_and_editing.rs` — impresión, controles, wrap, clústeres/charsets, BCE.
+- `tests/modes_and_alt.rs` — modos, DECRQM, origen/alt, DECSC/DECRC, RIS/DECSTR, tabs.
+- `tests/sgr_and_osc.rs` — formas SGR, respuestas/política, no-op DCS.
+- `tests/osc.rs` — eventos OSC/saneo (incl. OSC 1)/paleta, allowlist de hipervínculos,
+  límites de clipboard.
+- `tests/wide_invariants.rs` — emparejamiento líder/continuación en insert/delete/resize.
+- `tests/decrqcra.rs` — política, límites, atributos/recorte, no dibujadas/BCE.
+- `tests/decrqcra_screen.rs` — mapeo DEC, aislamiento alt/scrollback, márgenes.
+- `tests/decrqcra_limits.rs` — id/hex clamp, presupuestos, chunks, sintaxis.
 - `tests/dcs_getcap.rs` — XTGETTCAP conocidos/desconocidos, malformados/vacíos, eco, tope/presupuesto.
 - `tests/dcs_reqss.rs` — DECRQSS SGR canónico, márgenes, cursor, desconocidos, chunks, no-op.
 - `tests/horizontal_margins.rs` — DECSLRM/`?69`, origen/DSR, movimientos de
   cursor, impresión/wrap, placeholders anchos, autowrap off.
 - `tests/horizontal_margins_scroll.rs` — scroll rectangular ICH/DCH/IL/DL y
   SU/SD, costuras, scrollback, reset/resize/alt.
-- `tests/security_limits.rs` — colas acotadas, tope del parser, clipboard solo
-  evento, topes de ráfagas de respuestas.
-- `tests/chunking.rs` — equivalencia completo vs cada byte, UTF-8 inválido.
-- `tests/fuzz_smoke.rs` — bytes pseudoaleatorios deterministas, chequeo de pánico y chunks.
-- `tests/reflow_{wrap,scrollback,lifecycle}.rs` — soft-wrap flags, reflow/repack/scrollback, cursor/pending wrap, wide, ciclo.
+- `tests/security_limits.rs`, `chunking.rs`, `fuzz_smoke.rs` — colas/topes, clipboard,
+  equivalencia por byte y humo pseudoaleatorio.
+- `tests/golden_{text,cursor_margins,edit,reset,osc,sgr_queries,hostile,resize}.rs`
+  — snapshots calculados a mano con equivalencia completo/byte/chunks.
+- `tests/properties.rs` — feeds/resizes pseudoaleatorios, invariantes, topes y
+  independencia de chunks/política DECRQCRA.
+- `tests/reflow_{wrap,scrollback,lifecycle}.rs` — soft-wrap, reflow/repack,
+  cursor/pending wrap, anchos y ciclo.
 
 ## Cabeceras de licencia
 

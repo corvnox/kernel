@@ -10,8 +10,7 @@ use support::{ModeSnapshot, Snapshot, assert_chunk_invariant, snapshot};
 #[test]
 fn tabs_insert_delete_and_erase_snapshot() {
     let config = TerminalConfig::new(8, 3);
-    let stream =
-        b"\x1b[1;1H\tX\r\nabcdef\x1b[2;3H\x1b[2@\x1b[2P\x1b[2;4H\x1b[K\x1b[2;1H\x1b[2X";
+    let stream = b"\x1b[1;1H\tX\r\nabcdef\x1b[2;3H\x1b[2@\x1b[2P\x1b[2;4H\x1b[K\x1b[2;1H\x1b[2X";
     assert_chunk_invariant(&config, stream);
 
     let mut terminal = Terminal::new(config);

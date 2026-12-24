@@ -36,14 +36,20 @@ fn sgr_attributes_and_canonical_decrqss_snapshot() {
             replies: expected_replies,
         }
     );
-    let x = terminal.screen().cell(CellPos::new(0, 0)).map(|cell| cell.attrs());
+    let x = terminal
+        .screen()
+        .cell(CellPos::new(0, 0))
+        .map(|cell| cell.attrs());
     let x = x.unwrap_or_default();
     assert!(x.flags.contains(AttrFlags::BOLD));
     assert!(x.flags.contains(AttrFlags::OVERLINE));
     assert_eq!(x.underline, UnderlineStyle::Curly);
     assert_eq!(x.fg, ColorSpec::Indexed(1));
     assert_eq!(x.bg, ColorSpec::Indexed(4));
-    let y = terminal.screen().cell(CellPos::new(0, 1)).map(|cell| cell.attrs());
+    let y = terminal
+        .screen()
+        .cell(CellPos::new(0, 1))
+        .map(|cell| cell.attrs());
     assert_eq!(
         y.map(|attrs| attrs.underline_color),
         Some(Some(ColorSpec::Rgb(Rgb8::new(4, 5, 6))))
@@ -59,8 +65,10 @@ fn decrqss_margins_and_cursor_style_snapshot() {
 
     let mut terminal = Terminal::new(config);
     terminal.feed(stream);
-    let mut modes = ModeSnapshot::default();
-    modes.cursor_style = 5;
+    let modes = ModeSnapshot {
+        cursor_style: 5,
+        ..ModeSnapshot::default()
+    };
     assert_eq!(
         snapshot(&mut terminal),
         Snapshot {

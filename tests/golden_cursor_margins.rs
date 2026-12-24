@@ -15,19 +15,16 @@ fn cursor_save_and_restore_restores_position_attributes_and_mode() {
 
     let mut terminal = Terminal::new(config);
     terminal.feed(stream);
-    let mut modes = ModeSnapshot::default();
-    modes.auto_wrap = false;
+    let modes = ModeSnapshot {
+        auto_wrap: false,
+        ..ModeSnapshot::default()
+    };
     assert_eq!(
         snapshot(&mut terminal),
         Snapshot {
             cols: 6,
             rows: 4,
-            lines: vec![
-                String::new(),
-                "  X".into(),
-                String::new(),
-                String::new(),
-            ],
+            lines: vec![String::new(), "  X".into(), String::new(), String::new(),],
             cursor: CellPos::new(1, 3),
             modes,
             wrapped: vec![false; 4],
@@ -53,8 +50,10 @@ fn origin_mode_addresses_inside_decstbm_region() {
 
     let mut terminal = Terminal::new(config);
     terminal.feed(stream);
-    let mut modes = ModeSnapshot::default();
-    modes.origin_mode = true;
+    let modes = ModeSnapshot {
+        origin_mode: true,
+        ..ModeSnapshot::default()
+    };
     assert_eq!(
         snapshot(&mut terminal),
         Snapshot {
@@ -85,8 +84,10 @@ fn decslrm_wraps_and_scrolls_only_inside_horizontal_margins() {
 
     let mut terminal = Terminal::new(config);
     terminal.feed(stream);
-    let mut modes = ModeSnapshot::default();
-    modes.left_right_margin = true;
+    let modes = ModeSnapshot {
+        left_right_margin: true,
+        ..ModeSnapshot::default()
+    };
     assert_eq!(
         snapshot(&mut terminal),
         Snapshot {

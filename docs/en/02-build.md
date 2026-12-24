@@ -49,20 +49,17 @@ Read-only `contents` permission. No fuzz, deny, semver, or bench job yet.
 
 ## Test layout
 
-All current tests are integration tests in `tests/` (16 files, 90 tests; 0 unit tests in `src/`):
+All current tests are integration tests in `tests/` (27 files, 114 tests; 0 unit tests in `src/`):
 
-- `tests/text_and_editing.rs` — printing, controls, wrap, clusters/charsets,
-  erase/insert/delete/BCE, margins/scrollback, wide invariants/resize.
-- `tests/modes_and_alt.rs` — private/ANSI modes, DECRQM, origin, alt screen,
-  DECSC/DECRC, XTSAVE/XTRESTORE, RIS/DECSTR, tabs, DECSCUSR.
-- `tests/sgr_and_osc.rs` — SGR forms, OSC events/sanitization (incl. OSC 1),
-  replies/policy, non-query DCS/APC/iTerm2 no-op, hyperlink allowlist/clipboard.
-- `tests/decrqcra.rs` — policy gate, reply/negation, rectangle bounds,
-  empty/inverted zero, attributes/extended spaces/first-row trimming, undrawn/BCE.
-- `tests/decrqcra_screen.rs` — DEC 8-bit mapping/charsets/wide cells, alt/
-  scrollback isolation, defaults/clamping, origin mode with both margins.
-- `tests/decrqcra_limits.rs` — id echo/u16 clamp, zero-padded hex/u16 wrap,
-  per-feed budget/reply cap, chunk invariance, malformed/private/old syntax.
+- `tests/text_and_editing.rs` — printing, controls, wrap, clusters/charsets, BCE.
+- `tests/modes_and_alt.rs` — modes, DECRQM, origin/alt, DECSC/DECRC, RIS/DECSTR, tabs.
+- `tests/sgr_and_osc.rs` — SGR forms, canonical replies/policy, non-query DCS no-op.
+- `tests/osc.rs` — OSC events/sanitization (incl. OSC 1)/palette, hyperlink allowlist,
+  clipboard bounds.
+- `tests/wide_invariants.rs` — wide leader/continuation pairing on insert/delete/resize.
+- `tests/decrqcra.rs` — policy, bounds, attributes/trimming, undrawn/BCE.
+- `tests/decrqcra_screen.rs` — DEC mapping, alt/scrollback isolation, margins.
+- `tests/decrqcra_limits.rs` — id/hex clamping, budgets, chunks, bad syntax.
 - `tests/dcs_getcap.rs` — XTGETTCAP known/unknown names, malformed/empty
   requests, raw name echo, capture cap, per-feed reply budget.
 - `tests/dcs_reqss.rs` — DECRQSS canonical SGR, margins, cursor style, unknown
@@ -71,11 +68,14 @@ All current tests are integration tests in `tests/` (16 files, 90 tests; 0 unit 
   motions, printing/wrapping, wide placeholders, autowrap off.
 - `tests/horizontal_margins_scroll.rs` — ICH/DCH/IL/DL and SU/SD rectangle
   scrolling, seam repair, scrollback gating, reset/resize/alt lifecycle.
-- `tests/security_limits.rs` — bounded queues, parser cap, clipboard event-only,
-  reply burst caps.
-- `tests/chunking.rs` — whole vs every byte split equivalence, invalid UTF-8.
-- `tests/fuzz_smoke.rs` — deterministic pseudo-random bytes, panic/split checks.
-- `tests/reflow_{wrap,scrollback,lifecycle}.rs` — soft-wrap flags, reflow/scrollback repack, cursor/pending wrap, wide degradation, lifecycle.
+- `tests/security_limits.rs`, `chunking.rs`, `fuzz_smoke.rs` — queue/parser caps,
+  clipboard events, byte-split equivalence, pseudo-random smoke.
+- `tests/golden_{text,cursor_margins,edit,reset,osc,sgr_queries,hostile,resize}.rs`
+  — hand-computed snapshots with whole/byte/chunk equivalence.
+- `tests/properties.rs` — deterministic pseudo-random feeds/resizes, invariants,
+  queue bounds and DECRQCRA policy/chunk independence.
+- `tests/reflow_{wrap,scrollback,lifecycle}.rs` — soft-wrap flags, reflow/repack,
+  cursor/pending wrap, wide degradation, lifecycle.
 
 ## License headers
 
