@@ -17,3 +17,15 @@ all = { level = "warn", priority = -1 }
 corvnox-types = { git = "https://github.com/corvnox/libs", package = "corvnox-types" }
 corvnox-text = { git = "https://github.com/corvnox/libs", package = "corvnox-text" }
 corvnox-vt = { git = "https://github.com/corvnox/libs", package = "corvnox-vt" }
+
+[[bench]]
+name = "screen"
+harness = false
+
+[[bench]]
+name = "scroll"
+harness = false
+
+[[bench]]
+name = "input"
+harness = false

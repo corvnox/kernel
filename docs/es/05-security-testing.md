@@ -52,8 +52,8 @@ persistencia.
 - Invariantes escritos a mano: emparejamiento líder/continuación en
   `wide_invariants.rs`; aserciones de reset y tamaño de colas en el resto.
 - Doradas (`tests/golden_*.rs`) y propiedades (`tests/properties.rs`) validan
-  snapshots, chunks e invariantes; faltan `proptest`/`cargo-fuzz`, conformance,
-  matriz PTY/apps, Miri/benchmarks y `cargo deny` en CI.
+  snapshots, chunks e invariantes; `fuzz/fuzz_screen.rs` existe y los benchmarks
+  base están en `00-index`; faltan conformance, matriz PTY/Miri y `cargo deny` en CI.
 
 ## Brechas conocidas y defensas pendientes
 

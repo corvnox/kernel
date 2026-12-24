@@ -84,9 +84,9 @@ primaria, y colas/presupuestos están acotados. Ver [seguridad y pruebas](05-sec
 ## Estrategia de pruebas y cobertura
 
 - `cargo test --workspace`: 114 pruebas de integración en 27 archivos (0 unitarias),
-  con snapshots dorados y propiedades deterministas además de suites de protocolo/reset/reflow.
-- Pruebas escritas a mano: aún no hay `proptest`/`cargo-fuzz`, suites diferenciales/
-  conformance, matriz PTY/apps ni benchmarks.
+  con snapshots dorados, fuzz smoke determinista y propiedades.
+- El objetivo `cargo-fuzz` `fuzz/fuzz_screen.rs` compila; benchmarks base en
+  `00-index`; faltan diferenciales/conformance y matriz PTY/apps.
 
 ## Próximos hitos
 
