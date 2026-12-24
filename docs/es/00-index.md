@@ -23,12 +23,15 @@ los documentos de arquitectura.
   `src/` en la raíz del repositorio.
 - Las dependencias se resuelven desde `https://github.com/corvnox/libs`
   (`corvnox-types`, `corvnox-text`, `corvnox-vt`).
-- Seis archivos de pruebas de integración con 30 pruebas; sin pruebas unitarias en
-  `src/`.
-- Implementa un subconjunto P0: modelo de pantalla, SGR, modos, resets, consultas,
-  eventos de política OSC, respuestas/eventos acotados, defaults de seguridad.
+- Dieciséis archivos de pruebas de integración con 90 pruebas; sin pruebas
+  unitarias en `src/`.
+- Implementa un subconjunto P0: modelo de pantalla, márgenes horizontales, SGR,
+  modos, resets, consultas (incl. XTGETTCAP/DECRQSS y checksums DECRQCRA con
+  política), eventos OSC (incl. título OSC 1), respuestas/eventos acotados,
+  defaults de seguridad, flags de soft-wrap y reflow de scrollback/grilla al redimensionar.
 - Aún no: división en `crates/corvnox-kernel` + `crates/corvnox-input`,
-  decodificación de gráficos/media, renderer, selección/marcas, reflow, P1/P2.
+  XTCHECKSUM (`CSI Ps#y`), decodificación de gráficos/media, renderer,
+  selección/marcas, P1/P2.
 
 ## Mapa de documentación
 

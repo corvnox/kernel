@@ -34,21 +34,21 @@ persistencia.
 | Topes del parser | `ParserLimits` (params 32, subparams 8, valor 65535, intermedios 4, OSC 64 KiB, DCS 4 MiB, APC 64 KiB); OSC sobredimensionado se descarta | `oversized_osc_payload_is_discarded` |
 | OSC 52 solo evento | selección `c p q s 0..7`; lectura `?`/escritura como evento; tope 8192 B; sin acceso al portapapeles | `osc_clipboard_is_only_an_event`, `clipboard_payloads_are_bounded_and_selection_validated` |
 | Allowlist OSC 8 | solo `http`/`https`/`mailto`, URI saneada/acotada, sin apertura automática, sin almacenar etiqueta | `hyperlink_scheme_allowlist` |
-| Saneo de eventos | quita controles/DEL/bidi/ancho cero/separadores; título/notificación 512, cwd 4096, URI 1024 | `osc_events_and_sanitization`, `sanitizer_strips_zero_width_and_line_separators` |
-| DECRQCRA off | `Policy::decrqcra` default false; sin checksum en este hito | `replies_and_decrqcra_policy` |
-| DCS/APC/OSC 1337 no-op | parser drena/acota; callbacks del sink no-op; OSC desconocido ignorado | `osc_52_and_escape_sequences_no_side_effects` |
+| Saneo de eventos | quita controles/DEL/bidi/ancho cero/separadores; título/notificación 512, cwd 4096, URI 1024 | `osc_events_and_sanitization`, `osc1_icon_title_is_sanitized`, `sanitizer_strips_zero_width_and_line_separators` |
+| DECRQCRA off/acotado | `Policy::decrqcra` default false omite todo trabajo; activo: rectángulo de grilla activa acotado, offsets de origen/márgenes, sin scrollback/grilla inactiva, suma u16 con wrap, respuestas comparten cola/presupuesto y omiten recorrido al agotarse | `replies_and_decrqcra_policy`, `per_feed_budget_and_reply_queue_are_bounded`, `origin_mode_offsets_by_both_margins_and_clamps` |
+| Consultas DCS acotadas / no-query no-op | solo cabeceras `+q`/`$q` exactas con tope de captura 4096 B; respuestas comparten cola/presupuesto 32 por feed; otros DCS/APC drenados/acotados y no-op | `dcs_query_capture_is_bounded`, `xtgettcap_burst_is_capped_per_feed`, `non_query_dcs_and_apc_remain_noops`, `osc_52_and_escape_sequences_no_side_effects` |
 | Aislamiento pantalla alt | grilla alt separada; `ED 3` y scrolls alt no tocan scrollback primario | `alt_screen_erase_scrollback_does_not_touch_primary_history` |
-| Invariantes de anchos | limpieza por solapamiento, reparación de fila en insert/delete/resize; sin huérfanos | `insert_delete_and_resize_preserve_wide_invariants`, `join_at_last_column_does_not_create_orphan_wide` |
+| Invariantes de anchos | limpieza por solapamiento, reparación de fila en insert/delete/resize, costuras de márgenes; sin huérfanos | `insert_delete_and_resize_preserve_wide_invariants`, `join_at_last_column_does_not_create_orphan_wide`, `wide_chars_split_by_margin_seams_are_blanked` |
 | UTF-8/entrada malformada | reemplazo lossy e ignorado seguro; sin pánico | `invalid_utf8_and_pending_sequence_before_escape` |
 
 ## Superficie de pruebas actual
 
 - Chunking: cada flujo de `tests/chunking.rs` se alimenta completo y en todo
-  tamaño `1..=len`; filas, eventos y respuestas deben coincidir.
-  `tests/fuzz_smoke.rs` alimenta 60 blobs pseudoaleatorios de 96 bytes y compara
-  completo contra chunks de 3.
-- Las pruebas de integración cubren texto/edición/anchos, modos/alt/resets,
-  SGR/OSC/paleta/consultas y límites de seguridad (30 pruebas, 0 unitarias).
+  tamaño `1..=len`; filas, eventos y respuestas deben coincidir;
+  `tests/decrqcra_limits.rs` compara respuestas DECRQCRA completo vs chunks.
+  `tests/fuzz_smoke.rs` alimenta 60 blobs pseudoaleatorios de 96 bytes y compara completo contra chunks de 3.
+- Las pruebas de integración cubren texto/edición/anchos, reflow/soft-wrap,
+  márgenes/scroll rectangular, modos/alt/resets, SGR/OSC/DCS/DECRQCRA/seguridad (90 pruebas, 0 unitarias).
 - Invariantes escritos a mano: emparejamiento líder/continuación en
   `text_and_editing.rs`; aserciones de reset y tamaño de colas en el resto.
 - Aún ausentes: propiedades `proptest` (reflow/daño/reset), objetivos `cargo-fuzz`,
@@ -66,10 +66,10 @@ persistencia.
   modifyOtherKeys, protección de pegado CR/LF/ESC, ni reset-safe de mouse/pegado/
   foco.
 - Comportamiento de política: retención/timeout de sync `?2026`, semántica de
-  modo `?2027`, checksum real de DECRQCRA, márgenes `?69`, selección/marcas,
-  reflow y lectura de scrollback no están implementados.
-- Notas del código actual: `Policy::decrqcra = true` sigue sin emitir nada;
-  DECRQM informa 0/1/2 (sin 3/4).
+  modo `?2027`, XTCHECKSUM (`CSI Ps#y`), scroll horizontal (DECIC/DECDC/DECBI/
+  DECFI), selección/marcas y lectura de scrollback no están implementados.
+- Notas del código actual: DECRQCRA (off por defecto, respuestas acotadas) implementa
+  checksums xterm por defecto; clústeres traducidos (p. ej. DEC line drawing) cuentan 0x1B; XTCHECKSUM ausente; DECRQM 0/1/2.
 
 ## Checklist para cambios futuros
 
@@ -79,9 +79,9 @@ persistencia.
   entrada no confiable; mantener `#![forbid(unsafe_code)]` y `no_std + alloc`.
 - Sanear y acotar cada cadena emitida en eventos; quitar C0/C1/DEL/bidi/ancho
   cero/separadores; mantener eventos de política libres de efectos secundarios.
-- Preservar topes de colas, presupuesto por feed, DECRQCRA off por defecto,
-  allowlist OSC 8, OSC 52 solo evento, aislamiento de scrollback alt e
-  invariantes de anchos.
+- Preservar topes de colas, presupuesto por feed, DECRQCRA off por defecto y
+  respuestas de checksum acotadas, captura DCS 4096 B/no-op no-query, allowlist
+  OSC 8, OSC 52 solo evento, aislamiento de scrollback alt e invariantes.
 - Agregar pruebas por cambio: splits completo/1 byte/aleatorio, entradas
   malformadas/enormes, celdas anchas/ancho cero, matriz de reset, topes de
   eventos/respuestas; sumar fuzz/propiedades al crecer la superficie. Actualizar

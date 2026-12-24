@@ -81,5 +81,8 @@ fn main() {
   events are policy requests the host decides and audits.
 - `screen().row_text(row)` keeps trailing blanks as spaces; use `trim_end()` for
   display assertions. `text_at` returns `None` for blanks and continuations.
+- Horizontal margins (`CSI ?69 h`, then `CSI Pl;Pr s`) home the cursor, scroll/
+  edit only between the margins, and wrap printing there; `?69 l`, DECSTR, RIS,
+  and resize reset them. With `?69` off, `CSI s` saves the cursor.
 - The kernel has no clipboard, link, notification, file, or media side effects.
   Config is not parsed here; callers construct `TerminalConfig` and `Policy`.

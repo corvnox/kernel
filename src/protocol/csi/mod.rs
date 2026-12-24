@@ -3,6 +3,7 @@
 //! CSI module wiring.
 
 mod cursor;
+mod decrqcra;
 mod dispatch;
 mod edit;
 mod modes;

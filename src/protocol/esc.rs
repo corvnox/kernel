@@ -11,8 +11,8 @@ pub(crate) fn dispatch(engine: &mut Engine, intermediates: &[u8], final_byte: u8
             b'8' => engine.screen.restore_cursor(),
             b'D' => engine.screen.index_down(),
             b'E' => {
-                engine.screen.carriage_return();
                 engine.screen.index_down();
+                engine.screen.carriage_return();
             }
             b'H' => engine.screen.set_tab_stop(),
             b'M' => engine.screen.reverse_index(),

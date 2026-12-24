@@ -49,18 +49,33 @@ Read-only `contents` permission. No fuzz, deny, semver, or bench job yet.
 
 ## Test layout
 
-All current tests are integration tests in `tests/` (0 unit tests in `src/`):
+All current tests are integration tests in `tests/` (16 files, 90 tests; 0 unit tests in `src/`):
 
 - `tests/text_and_editing.rs` — printing, controls, wrap, clusters/charsets,
   erase/insert/delete/BCE, margins/scrollback, wide invariants/resize.
 - `tests/modes_and_alt.rs` — private/ANSI modes, DECRQM, origin, alt screen,
   DECSC/DECRC, XTSAVE/XTRESTORE, RIS/DECSTR, tabs, DECSCUSR.
-- `tests/sgr_and_osc.rs` — SGR forms, OSC events/sanitization, replies, DECRQCRA
-  policy, DCS/APC/iTerm2 no-op, hyperlink allowlist, clipboard limits.
+- `tests/sgr_and_osc.rs` — SGR forms, OSC events/sanitization (incl. OSC 1),
+  replies/policy, non-query DCS/APC/iTerm2 no-op, hyperlink allowlist/clipboard.
+- `tests/decrqcra.rs` — policy gate, reply/negation, rectangle bounds,
+  empty/inverted zero, attributes/extended spaces/first-row trimming, undrawn/BCE.
+- `tests/decrqcra_screen.rs` — DEC 8-bit mapping/charsets/wide cells, alt/
+  scrollback isolation, defaults/clamping, origin mode with both margins.
+- `tests/decrqcra_limits.rs` — id echo/u16 clamp, zero-padded hex/u16 wrap,
+  per-feed budget/reply cap, chunk invariance, malformed/private/old syntax.
+- `tests/dcs_getcap.rs` — XTGETTCAP known/unknown names, malformed/empty
+  requests, raw name echo, capture cap, per-feed reply budget.
+- `tests/dcs_reqss.rs` — DECRQSS canonical SGR, margins, cursor style, unknown
+  settings, chunk splits, non-query DCS/APC no-op.
+- `tests/horizontal_margins.rs` — DECSLRM/`?69` gating, origin/DSR, cursor
+  motions, printing/wrapping, wide placeholders, autowrap off.
+- `tests/horizontal_margins_scroll.rs` — ICH/DCH/IL/DL and SU/SD rectangle
+  scrolling, seam repair, scrollback gating, reset/resize/alt lifecycle.
 - `tests/security_limits.rs` — bounded queues, parser cap, clipboard event-only,
   reply burst caps.
 - `tests/chunking.rs` — whole vs every byte split equivalence, invalid UTF-8.
 - `tests/fuzz_smoke.rs` — deterministic pseudo-random bytes, panic/split checks.
+- `tests/reflow_{wrap,scrollback,lifecycle}.rs` — soft-wrap flags, reflow/scrollback repack, cursor/pending wrap, wide degradation, lifecycle.
 
 ## License headers
 
@@ -82,5 +97,4 @@ See [`docs/en/40-standards/05-code-structure.md`](../../../docs/en/40-standards/
   lower/peer concepts only; keep `pub` minimal and document public items.
 - Add behavior tests under `tests/` with descriptive names; private unit tests
   may stay in-file behind `#[cfg(test)] mod tests`. Cover chunk splits (whole, one
-  byte, random), bounded queues/replies, malformed input, and wide invariants.
-  Update both `docs/en` and `docs/es`.
+  byte, random), bounded queues/replies, malformed input, wide invariants; update docs.

@@ -9,12 +9,14 @@ async-runtime, clock, or plugin dependencies.
 
 - `src/terminal.rs` — public `Terminal` facade (feed/accessors).
 - `src/engine.rs` — sink state: screen, events, replies, policy.
-- `src/screen/` — grid, cells, cursor, modes, editing, printing, scrollback,
-  damage, charsets.
-- `src/protocol/` — C0/ESC/CSI/SGR/OSC dispatch and policy events.
+- `src/screen/` — grid, cells, cursor, modes, editing, printing, margins,
+  scrollback, damage, charsets.
+- `src/protocol/` — C0/ESC/CSI/SGR/OSC/DCS queries, DECRQCRA checksums, policy
+  events.
 - `src/{config,events,replies}.rs` — configuration and bounded queues.
 - `tests/` — integration tests for text, editing, modes/alt, SGR/OSC/replies,
-  chunking, and fuzz smoke.
+  DCS queries (XTGETTCAP/DECRQSS), DECRQCRA checksums, margins, reflow/wrap,
+  chunking/fuzz.
 
 Dependencies resolve from `https://github.com/corvnox/libs` (`corvnox-types`,
 `corvnox-text`, `corvnox-vt`) and are pinned in `Cargo.lock`; there are no

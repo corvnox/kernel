@@ -130,7 +130,7 @@ fn replies_and_decrqcra_policy() {
     assert_eq!(replies[4], b"\x1b[1;1R");
     assert_eq!(replies[5], b"\x1b[1;2R");
 
-    terminal.feed(b"\x1b[1;1;1;1;1;1$y");
+    terminal.feed(b"\x1b[1;1;1;1;1;1*y\x1b[1;1;1;1;1;1$y");
     assert!(terminal.take_replies().is_empty());
 }
 
@@ -143,6 +143,14 @@ fn osc_52_and_escape_sequences_no_side_effects() {
     assert!(terminal.take_events().is_empty());
     assert!(terminal.take_replies().is_empty());
     assert_eq!(terminal.screen().row_text(0).trim_end(), "");
+}
+
+#[test]
+fn osc1_icon_title_is_sanitized() {
+    let mut terminal = term(8, 2);
+    terminal.feed_str("\x1b]1;icon\u{202E}title\x07");
+    let events = terminal.take_events();
+    assert_eq!(events, vec![CoreEvent::TitleChanged("icontitle".into())]);
 }
 
 #[test]

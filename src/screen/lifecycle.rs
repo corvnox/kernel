@@ -77,19 +77,29 @@ impl Screen {
         self.attrs = Attrs::default();
         self.saved_cursor = None;
         self.charsets = Charsets::default();
-        self.grid.reset_margins();
+        self.grid.reset_vertical_margins();
+        self.grid.reset_horizontal_margins();
         self.grid.reset_tabs();
+        self.grid.clear_wrapped();
         self.grid.pending_wrap = false;
         self.modes.soft_reset();
         self.damage.mark_full();
     }
 
     pub(crate) fn resize(&mut self, cols: usize, rows: usize) {
-        self.grid.resize(cols, rows);
-        if let Some(main) = self.saved_main.as_mut() {
-            main.resize(cols, rows);
+        let cols = cols.max(1);
+        let rows = rows.max(1);
+        if let Some(main) = self.saved_main.take() {
+            let resized =
+                crate::screen::reflow::resize_primary(main, &mut self.scrollback, cols, rows);
+            self.saved_main = Some(resized);
+            self.grid.resize(cols, rows);
+        } else {
+            let main = core::mem::replace(&mut self.grid, Grid::new(1, 1));
+            self.grid =
+                crate::screen::reflow::resize_primary(main, &mut self.scrollback, cols, rows);
         }
-        self.damage.resize(rows.max(1));
+        self.damage.resize(rows);
         self.damage.mark_full();
     }
 }

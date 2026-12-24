@@ -5,7 +5,7 @@
 use corvnox_vt::{Params, Perform};
 
 use crate::engine::Engine;
-use crate::protocol::{control, csi, esc, osc};
+use crate::protocol::{control, csi, dcs, esc, osc};
 
 impl Perform for Engine {
     fn print(&mut self, ch: char) {
@@ -32,5 +32,27 @@ impl Perform for Engine {
 
     fn osc_dispatch(&mut self, number: u32, payload: &[u8]) {
         osc::dispatch(self, number, payload);
+    }
+
+    fn dcs_hook(
+        &mut self,
+        params: &Params,
+        intermediates: &[u8],
+        private: Option<u8>,
+        final_byte: u8,
+    ) {
+        dcs::hook(self, params, intermediates, private, final_byte);
+    }
+
+    fn dcs_put(&mut self, byte: u8) {
+        dcs::put(self, byte);
+    }
+
+    fn dcs_unhook(&mut self) {
+        dcs::unhook(self);
+    }
+
+    fn dcs_abort(&mut self) {
+        dcs::abort(self);
     }
 }

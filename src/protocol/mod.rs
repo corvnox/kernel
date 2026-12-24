@@ -4,6 +4,7 @@
 
 mod control;
 mod csi;
+pub(crate) mod dcs;
 mod dispatcher;
 mod esc;
 mod osc;

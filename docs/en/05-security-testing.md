@@ -32,21 +32,23 @@ encoding, IPC/plugins/agents, config parsing, and persistence.
 | Parser payload caps | `ParserLimits` (params 32, subparams 8, value 65535, intermediates 4, OSC 64 KiB, DCS 4 MiB, APC 64 KiB); oversized OSC discarded | `oversized_osc_payload_is_discarded` |
 | OSC 52 event-only | selection `c p q s 0..7`; read `?`/write event; 8192-byte payload cap; no clipboard access | `osc_clipboard_is_only_an_event`, `clipboard_payloads_are_bounded_and_selection_validated` |
 | OSC 8 allowlist | only `http`/`https`/`mailto`, URI sanitized/capped, no auto-open, no label storage | `hyperlink_scheme_allowlist` |
-| Event sanitization | strips controls/DEL/bidi/zero-width/line separators; title/notification 512, cwd 4096, URI 1024 chars | `osc_events_and_sanitization`, `sanitizer_strips_zero_width_and_line_separators` |
-| DECRQCRA gated off | `Policy::decrqcra` default false; no checksum reply in this milestone | `replies_and_decrqcra_policy` |
-| DCS/APC/OSC 1337 no-op | parser drains/caps; sink callbacks default no-op; unknown OSC ignored | `osc_52_and_escape_sequences_no_side_effects` |
+| Event sanitization | strips controls/DEL/bidi/zero-width/line separators; title/notification 512, cwd 4096, URI 1024 chars | `osc_events_and_sanitization`, `osc1_icon_title_is_sanitized`, `sanitizer_strips_zero_width_and_line_separators` |
+| DECRQCRA gated/bounded | `Policy::decrqcra` default false skips all work; when on: clamped active-grid rectangle, origin/margin offsets, no scrollback/inactive grid, u16 wrapping, replies share queue/budget and skip scan when exhausted | `replies_and_decrqcra_policy`, `per_feed_budget_and_reply_queue_are_bounded`, `origin_mode_offsets_by_both_margins_and_clamps` |
+| DCS queries bounded / non-query no-op | exact `+q`/`$q` headers only with 4096 B capture cap; replies share queue/budget 32 per feed; other DCS/APC drained/capped and no-op | `dcs_query_capture_is_bounded`, `xtgettcap_burst_is_capped_per_feed`, `non_query_dcs_and_apc_remain_noops`, `osc_52_and_escape_sequences_no_side_effects` |
 | Alt-screen isolation | alt grid separate; `ED 3` and alt scrolls do not touch primary scrollback | `alt_screen_erase_scrollback_does_not_touch_primary_history` |
-| Wide-cell invariants | overlap clear, row repair on insert/delete/resize; no orphans | `insert_delete_and_resize_preserve_wide_invariants`, `join_at_last_column_does_not_create_orphan_wide` |
+| Wide-cell invariants | overlap clear, row repair on insert/delete/resize, margin seam blanking; no orphans | `insert_delete_and_resize_preserve_wide_invariants`, `join_at_last_column_does_not_create_orphan_wide`, `wide_chars_split_by_margin_seams_are_blanked` |
 | UTF-8/malformed input | lossy replacement and safe ignore; no panic | `invalid_utf8_and_pending_sequence_before_escape` |
 
 ## Current testing surface
 
 - Chunking: every stream in `tests/chunking.rs` is fed whole and at every chunk
-  size `1..=len`; final rows, events, and replies must match. `tests/fuzz_smoke.rs`
-  feeds 60 deterministic pseudo-random 96-byte blobs, comparing whole input with
-  3-byte splits and asserting replies `<= 64` without panics.
-- Behavioral integration tests cover text/editing/wide invariants, modes/alt/
-  resets, SGR/OSC/palette/queries, and security limits (30 tests, 0 unit tests).
+  size `1..=len`; final rows, events, and replies must match;
+  `tests/decrqcra_limits.rs` also checks whole-vs-chunked DECRQCRA replies.
+  `tests/fuzz_smoke.rs` feeds 60 deterministic pseudo-random 96-byte blobs,
+  comparing whole input with 3-byte splits and asserting replies `<= 64` without panics.
+- Behavioral integration tests cover text/editing/wide invariants, horizontal
+  margins/rectangle scrolling, modes/alt/resets, SGR/OSC/palette/DCS queries,
+  DECRQCRA checksums/limits, reflow/wrap lifecycle, and security limits (90 tests, 0 unit tests).
 - Hand-written invariants: wide leader/continuation pairing checks in
   `text_and_editing.rs`; reset and queue-size assertions elsewhere.
 - Not yet present: `proptest` properties (reflow/damage/reset), `cargo-fuzz`
@@ -61,11 +63,11 @@ encoding, IPC/plugins/agents, config parsing, and persistence.
   policy, or hostile fixtures yet; must reject before allocation when added.
 - Input encoder: no Kitty keyboard stack/limits, modifyOtherKeys, paste CR/LF/ESC
   protection, or mouse/paste/focus reset-safety yet.
-- Policy behavior: sync `?2026` hold/timeout, mode `?2027` semantics, DECRQCRA
-  checksum, `?69` margins, selection/marks storage, reflow, and scrollback reading
-  are not implemented.
-- Current code notes: `Policy::decrqcra = true` still emits nothing; DECRQM
-  reports 0/1/2 (no 3/4).
+- Policy behavior: sync `?2026` hold/timeout, mode `?2027` semantics,
+  XTCHECKSUM (`CSI Ps#y`), horizontal scrolling (DECIC/DECDC/DECBI/DECFI),
+  selection/marks storage and scrollback reading are not implemented.
+- Current code notes: DECRQCRA (default off, bounded replies) implements xterm default
+  checksums; translated clusters (e.g. DEC line drawing) count 0x1B; XTCHECKSUM absent; DECRQM 0/1/2.
 
 ## Checklist for future changes
 
@@ -76,9 +78,9 @@ encoding, IPC/plugins/agents, config parsing, and persistence.
   `no_std + alloc`.
 - Sanitize and cap every string emitted in an event; strip C0/C1/DEL/bidi/
   zero-width/line separators; keep policy events side-effect free.
-- Preserve queue caps, per-feed reply budget, DECRQCRA default off, OSC 8 scheme
-  allowlist, OSC 52 event-only mode, alt-screen scrollback isolation, and wide
-  invariants.
+- Preserve queue caps, per-feed reply budget, DECRQCRA default off and bounded
+  checksum replies, DCS query 4096 B capture/non-query no-op, OSC 8 allowlist,
+  OSC 52 event-only mode, alt-screen scrollback isolation, and wide/margin invariants.
 - Add tests per change: whole/1-byte/random chunk splits, malformed/huge inputs,
   wide/zero-width cells, reset matrix, event/reply caps; add fuzz/property
   coverage as the surface grows. Update both EN and ES docs; keep SPDX headers.

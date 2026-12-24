@@ -48,7 +48,14 @@ pub(crate) fn dsr(engine: &mut Engine, params: &Params) {
             } else {
                 grid.cursor.row.saturating_add(1)
             };
-            let col = grid.cursor.col.saturating_add(1);
+            let col = if engine.screen.modes.origin_mode {
+                grid.cursor
+                    .col
+                    .saturating_sub(grid.left_margin)
+                    .saturating_add(1)
+            } else {
+                grid.cursor.col.saturating_add(1)
+            };
             let reply = format!("\x1b[{row};{col}R").into_bytes();
             engine.push_reply(reply);
         }

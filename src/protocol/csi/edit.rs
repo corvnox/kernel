@@ -40,14 +40,6 @@ pub(crate) fn dispatch_lines(engine: &mut Engine, params: &Params, final_byte: u
 pub(crate) fn set_margins(engine: &mut Engine, params: &Params) {
     if params.is_empty() {
         engine.screen.reset_scroll_region();
-        let row = if engine.screen.modes.origin_mode {
-            engine.screen.grid.scroll_top
-        } else {
-            0
-        };
-        engine
-            .screen
-            .set_cursor(corvnox_types::CellPos::new(row, 0));
         return;
     }
     let rows = engine.screen.grid.rows;
@@ -57,4 +49,11 @@ pub(crate) fn set_margins(engine: &mut Engine, params: &Params) {
         .saturating_sub(1)
         .min(rows.saturating_sub(1));
     engine.screen.set_scroll_region(top, bottom);
+}
+
+pub(crate) fn set_horizontal_margins(engine: &mut Engine, params: &Params) {
+    let cols = engine.screen.grid.cols;
+    let left = arg(params, 0, 1);
+    let right = arg(params, 1, cols);
+    let _ = engine.screen.set_horizontal_margins(left, right);
 }

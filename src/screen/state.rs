@@ -102,6 +102,12 @@ impl Screen {
         output
     }
 
+    /// Returns `true` when `row` is soft-wrapped into the following row.
+    #[must_use]
+    pub fn row_wrapped(&self, row: usize) -> bool {
+        self.grid.row_wrapped(row)
+    }
+
     /// Returns the cell at `pos`, if within the active grid.
     #[must_use]
     pub fn cell(&self, pos: CellPos) -> Option<&Cell> {

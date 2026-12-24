@@ -83,6 +83,9 @@ fn main() {
 - `screen().row_text(row)` conserva los blancos finales como espacios; usá
   `trim_end()` para aserciones. `text_at` devuelve `None` para blancos y
   continuaciones.
+- Los márgenes horizontales (`CSI ?69 h`, luego `CSI Pl;Pr s`) llevan el cursor
+  al inicio, mueven/editan solo entre márgenes y envuelven la impresión allí;
+  `?69 l`, DECSTR, RIS y resize los reinician. Con `?69` off, `CSI s` guarda.
 - El kernel no tiene efectos secundarios de portapapeles, enlaces,
   notificaciones, archivos ni media. La config no se parsea aquí; quien llama
   construye `TerminalConfig` y `Policy`.

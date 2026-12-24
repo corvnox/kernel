@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Grid scrolling operations with row capture.
+//! Grid scrolling operations with row capture and wrap-flag maintenance.
 
 use alloc::vec::Vec;
 
@@ -16,7 +16,7 @@ impl Grid {
         bottom: usize,
         count: usize,
         fill: Attrs,
-    ) -> Vec<Vec<Cell>> {
+    ) -> Vec<(Vec<Cell>, bool)> {
         let mut removed = Vec::new();
         if top > bottom || bottom >= self.rows || count == 0 {
             return removed;
@@ -24,18 +24,25 @@ impl Grid {
         let height = bottom - top + 1;
         let moved = count.min(height);
         for offset in 0..moved {
-            if let Some(row) = self.row_cells(top + offset) {
-                removed.push(row);
+            let row = top.saturating_add(offset);
+            if let Some(cells) = self.row_cells(row) {
+                removed.push((cells, self.row_wrapped(row)));
             }
         }
         for row in top..=bottom {
-            if row.saturating_add(moved) <= bottom {
-                if let Some(source) = self.row_cells(row + moved) {
+            let source_row = row.saturating_add(moved);
+            if source_row <= bottom {
+                if let Some(source) = self.row_cells(source_row) {
+                    let wrapped = self.row_wrapped(source_row);
                     let _ = self.set_row(row, &source);
+                    self.set_wrapped(row, wrapped);
                 }
             } else {
                 let _ = self.fill_row(row, fill);
             }
+        }
+        if top > 0 {
+            self.set_wrapped(top.saturating_sub(1), false);
         }
         removed
     }
@@ -48,12 +55,21 @@ impl Grid {
         let moved = count.min(height);
         for row in (top..=bottom).rev() {
             if row >= top.saturating_add(moved) {
-                if let Some(source) = self.row_cells(row - moved) {
+                let source_row = row.saturating_sub(moved);
+                if let Some(source) = self.row_cells(source_row) {
+                    let wrapped = self.row_wrapped(source_row);
                     let _ = self.set_row(row, &source);
+                    self.set_wrapped(row, wrapped);
                 }
             } else {
                 let _ = self.fill_row(row, fill);
             }
+        }
+        if top > 0 {
+            self.set_wrapped(top.saturating_sub(1), false);
+        }
+        if moved < height {
+            self.set_wrapped(bottom, false);
         }
     }
 }
