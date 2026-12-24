@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Default 256-colour palette and dynamic special colours (OSC 4/10/11/12).
+
+use corvnox_types::Rgb8;
+
+const ANSI: [Rgb8; 16] = [
+    Rgb8::new(0x00, 0x00, 0x00),
+    Rgb8::new(0xcd, 0x00, 0x00),
+    Rgb8::new(0x00, 0xcd, 0x00),
+    Rgb8::new(0xcd, 0xcd, 0x00),
+    Rgb8::new(0x00, 0x00, 0xee),
+    Rgb8::new(0xcd, 0x00, 0xcd),
+    Rgb8::new(0x00, 0xcd, 0xcd),
+    Rgb8::new(0xe5, 0xe5, 0xe5),
+    Rgb8::new(0x7f, 0x7f, 0x7f),
+    Rgb8::new(0xff, 0x00, 0x00),
+    Rgb8::new(0x00, 0xff, 0x00),
+    Rgb8::new(0xff, 0xff, 0x00),
+    Rgb8::new(0x5c, 0x5c, 0xff),
+    Rgb8::new(0xff, 0x00, 0xff),
+    Rgb8::new(0x00, 0xff, 0xff),
+    Rgb8::new(0xff, 0xff, 0xff),
+];
+
+const DEFAULT_FG: Rgb8 = Rgb8::new(0xd0, 0xd0, 0xd0);
+const DEFAULT_BG: Rgb8 = Rgb8::new(0x00, 0x00, 0x00);
+const DEFAULT_CURSOR: Rgb8 = Rgb8::new(0xff, 0xff, 0xff);
+const CUBE_LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
+
+/// Mutable palette state for one screen.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Palette {
+    indexed: [Rgb8; 256],
+    fg: Rgb8,
+    bg: Rgb8,
+    cursor: Rgb8,
+}
+
+impl Default for Palette {
+    fn default() -> Self {
+        let mut palette = Self {
+            indexed: [Rgb8::default(); 256],
+            fg: DEFAULT_FG,
+            bg: DEFAULT_BG,
+            cursor: DEFAULT_CURSOR,
+        };
+        palette.reset_all_indexed();
+        palette
+    }
+}
+
+impl Palette {
+    pub(crate) fn color(&self, index: u8) -> Rgb8 {
+        self.indexed
+            .get(usize::from(index))
+            .copied()
+            .unwrap_or_default()
+    }
+
+    pub(crate) fn set_index(&mut self, index: u8, color: Rgb8) {
+        if let Some(slot) = self.indexed.get_mut(usize::from(index)) {
+            *slot = color;
+        }
+    }
+
+    pub(crate) fn reset_index(&mut self, index: u8) {
+        let default = default_indexed(index);
+        self.set_index(index, default);
+    }
+
+    pub(crate) fn reset_all_indexed(&mut self) {
+        for (index, slot) in self.indexed.iter_mut().enumerate() {
+            let Ok(index) = u8::try_from(index) else {
+                continue;
+            };
+            *slot = default_indexed(index);
+        }
+    }
+
+    pub(crate) fn fg(&self) -> Rgb8 {
+        self.fg
+    }
+
+    pub(crate) fn bg(&self) -> Rgb8 {
+        self.bg
+    }
+
+    pub(crate) fn cursor(&self) -> Rgb8 {
+        self.cursor
+    }
+
+    pub(crate) fn set_fg(&mut self, color: Rgb8) {
+        self.fg = color;
+    }
+
+    pub(crate) fn set_bg(&mut self, color: Rgb8) {
+        self.bg = color;
+    }
+
+    pub(crate) fn set_cursor(&mut self, color: Rgb8) {
+        self.cursor = color;
+    }
+
+    pub(crate) fn reset_fg(&mut self) {
+        self.fg = DEFAULT_FG;
+    }
+
+    pub(crate) fn reset_bg(&mut self) {
+        self.bg = DEFAULT_BG;
+    }
+
+    pub(crate) fn reset_cursor(&mut self) {
+        self.cursor = DEFAULT_CURSOR;
+    }
+}
+
+fn default_indexed(index: u8) -> Rgb8 {
+    match index {
+        0..=15 => ANSI.get(usize::from(index)).copied().unwrap_or_default(),
+        16..=231 => {
+            let offset = index - 16;
+            let r = CUBE_LEVELS
+                .get(usize::from(offset / 36) % 6)
+                .copied()
+                .unwrap_or(0);
+            let g = CUBE_LEVELS
+                .get(usize::from((offset / 6) % 6))
+                .copied()
+                .unwrap_or(0);
+            let b = CUBE_LEVELS
+                .get(usize::from(offset % 6))
+                .copied()
+                .unwrap_or(0);
+            Rgb8::new(r, g, b)
+        }
+        232..=255 => {
+            let gray = 8_u16.saturating_add(10 * u16::from(index - 232));
+            let value = u8::try_from(gray.min(255)).unwrap_or(255);
+            Rgb8::new(value, value, value)
+        }
+    }
+}

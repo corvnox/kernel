@@ -1,0 +1,100 @@
+# corvnox-kernel — seguridad y pruebas
+
+[English](../en/05-security-testing.md) | Español
+
+## Modelo de amenazas (capa kernel)
+
+Todos los bytes de salida de terminal son controlados por el atacante. Las
+entradas confiables son `TerminalConfig`/`Policy`/`ParserLimits` del host y el
+código host que consume eventos y respuestas. Amenazas de la capa kernel:
+
+- Agotamiento de recursos: parámetros/cadenas gigantes, payloads OSC/DCS/APC,
+  inundación de clústeres, ráfagas de colas/respuestas.
+- Inyección de escapes en UI/logs: controles, DEL, bidi, ancho cero y separadores
+  de línea en títulos, cwd, notificaciones, URIs o clipboard.
+- Abuso de política: lectura/escritura silenciosa de portapapeles, apertura
+  automática de enlaces, notificaciones, screen scraping (DECRQCRA), escritura de
+  archivos/media o fuga de pantalla alt/historial.
+- Pánicos/corrupción: UTF-8 inválido, secuencias malformadas/truncadas, celdas
+  anchas huérfanas, aritmética sin chequear, índices fuera de rango.
+- El kernel no es el broker de capacidades: emite pedidos como eventos; los hosts
+  confirman/deniegan, aplican capacidades y auditan. Respuestas solo a la entrada
+  PTY.
+
+Fuera de alcance de este hito: renderer/píxeles/GPU, decodificadores de imagen/
+media, codificación de entrada, IPC/plugins/agentes, parseo de config y
+persistencia.
+
+## Defensas implementadas y pruebas que las cubren
+
+| Defensa | Implementación | Prueba(s) |
+|---|---|---|
+| Eventos/respuestas acotados | `EventQueue` 256, `ReplyQueue` 64, descarta el más viejo | `event_and_reply_queues_are_bounded` |
+| Presupuesto por feed | `Engine::begin_feed`, `Policy.max_replies_per_feed` (32); DECRQM limita 8 por secuencia | `reply_bursts_are_capped_per_feed_and_per_sequence` |
+| Topes del parser | `ParserLimits` (params 32, subparams 8, valor 65535, intermedios 4, OSC 64 KiB, DCS 4 MiB, APC 64 KiB); OSC sobredimensionado se descarta | `oversized_osc_payload_is_discarded` |
+| OSC 52 solo evento | selección `c p q s 0..7`; lectura `?`/escritura como evento; tope 8192 B; sin acceso al portapapeles | `osc_clipboard_is_only_an_event`, `clipboard_payloads_are_bounded_and_selection_validated` |
+| Allowlist OSC 8 | solo `http`/`https`/`mailto`, URI saneada/acotada, sin apertura automática, sin almacenar etiqueta | `hyperlink_scheme_allowlist` |
+| Saneo de eventos | quita controles/DEL/bidi/ancho cero/separadores; título/notificación 512, cwd 4096, URI 1024 | `osc_events_and_sanitization`, `sanitizer_strips_zero_width_and_line_separators` |
+| DECRQCRA off | `Policy::decrqcra` default false; sin checksum en este hito | `replies_and_decrqcra_policy` |
+| DCS/APC/OSC 1337 no-op | parser drena/acota; callbacks del sink no-op; OSC desconocido ignorado | `osc_52_and_escape_sequences_no_side_effects` |
+| Aislamiento pantalla alt | grilla alt separada; `ED 3` y scrolls alt no tocan scrollback primario | `alt_screen_erase_scrollback_does_not_touch_primary_history` |
+| Invariantes de anchos | limpieza por solapamiento, reparación de fila en insert/delete/resize; sin huérfanos | `insert_delete_and_resize_preserve_wide_invariants`, `join_at_last_column_does_not_create_orphan_wide` |
+| UTF-8/entrada malformada | reemplazo lossy e ignorado seguro; sin pánico | `invalid_utf8_and_pending_sequence_before_escape` |
+
+## Superficie de pruebas actual
+
+- Chunking: cada flujo de `tests/chunking.rs` se alimenta completo y en todo
+  tamaño `1..=len`; filas, eventos y respuestas deben coincidir.
+  `tests/fuzz_smoke.rs` alimenta 60 blobs pseudoaleatorios de 96 bytes y compara
+  completo contra chunks de 3.
+- Las pruebas de integración cubren texto/edición/anchos, modos/alt/resets,
+  SGR/OSC/paleta/consultas y límites de seguridad (30 pruebas, 0 unitarias).
+- Invariantes escritos a mano: emparejamiento líder/continuación en
+  `text_and_editing.rs`; aserciones de reset y tamaño de colas en el resto.
+- Aún ausentes: propiedades `proptest` (reflow/daño/reset), objetivos `cargo-fuzz`,
+  transcripciones doradas, suites diferenciales/conformance, matriz PTY/apps,
+  Miri/cobertura/benchmarks. `deny.toml` existe pero CI no ejecuta `cargo deny`.
+
+## Brechas conocidas y defensas pendientes
+
+- Futuro renderer/vista: equivalencia de daño y no mutación de pantalla; píxeles/
+  GPU son sensibles a contenido no confiable.
+- Gráficos/media: aún sin decodificación Sixel/Kitty/iTerm2/OSC 5522, cuotas,
+  política de directorio temporal ni fixtures hostiles; al agregarlos, rechazar
+  antes de asignar.
+- Codificador de entrada: aún sin pila/límites de Kitty keyboard,
+  modifyOtherKeys, protección de pegado CR/LF/ESC, ni reset-safe de mouse/pegado/
+  foco.
+- Comportamiento de política: retención/timeout de sync `?2026`, semántica de
+  modo `?2027`, checksum real de DECRQCRA, márgenes `?69`, selección/marcas,
+  reflow y lectura de scrollback no están implementados.
+- Notas del código actual: `Policy::decrqcra = true` sigue sin emitir nada;
+  DECRQM informa 0/1/2 (sin 3/4).
+
+## Checklist para cambios futuros
+
+- Handlers en módulos `protocol/` cableados desde el dispatcher; nunca agregar
+  estado del parser aquí; ignorar entrada desconocida/malformada.
+- Validar y acotar antes de asignar; aritmética chequeada, sin `unwrap`/pánico en
+  entrada no confiable; mantener `#![forbid(unsafe_code)]` y `no_std + alloc`.
+- Sanear y acotar cada cadena emitida en eventos; quitar C0/C1/DEL/bidi/ancho
+  cero/separadores; mantener eventos de política libres de efectos secundarios.
+- Preservar topes de colas, presupuesto por feed, DECRQCRA off por defecto,
+  allowlist OSC 8, OSC 52 solo evento, aislamiento de scrollback alt e
+  invariantes de anchos.
+- Agregar pruebas por cambio: splits completo/1 byte/aleatorio, entradas
+  malformadas/enormes, celdas anchas/ancho cero, matriz de reset, topes de
+  eventos/respuestas; sumar fuzz/propiedades al crecer la superficie. Actualizar
+  docs EN y ES; mantener cabeceras SPDX.
+
+## Comandos de verificación
+
+Ejecutar en la raíz de `kernel/`:
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+# opcional si cargo-deny está instalado:
+cargo deny check
+```
