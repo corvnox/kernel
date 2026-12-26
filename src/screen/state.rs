@@ -142,6 +142,10 @@ impl Screen {
         self.palette.color(index)
     }
 
+    pub(crate) fn set_initial_colors(&mut self, colors: crate::config::TerminalColors) {
+        self.palette.set_defaults(colors);
+    }
+
     /// Returns the current default foreground colour (OSC 10).
     #[must_use]
     pub fn default_fg(&self) -> Rgb8 {

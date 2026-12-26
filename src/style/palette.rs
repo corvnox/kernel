@@ -35,6 +35,7 @@ pub(crate) struct Palette {
     fg: Rgb8,
     bg: Rgb8,
     cursor: Rgb8,
+    defaults: crate::config::TerminalColors,
 }
 
 impl Default for Palette {
@@ -44,6 +45,7 @@ impl Default for Palette {
             fg: DEFAULT_FG,
             bg: DEFAULT_BG,
             cursor: DEFAULT_CURSOR,
+            defaults: crate::config::TerminalColors::default(),
         };
         palette.reset_all_indexed();
         palette
@@ -51,6 +53,20 @@ impl Default for Palette {
 }
 
 impl Palette {
+    pub(crate) fn set_defaults(&mut self, colors: crate::config::TerminalColors) {
+        self.defaults = colors;
+        self.reset_fg();
+        self.reset_bg();
+        self.reset_cursor();
+    }
+
+    pub(crate) fn reset(&mut self) {
+        self.reset_all_indexed();
+        self.reset_fg();
+        self.reset_bg();
+        self.reset_cursor();
+    }
+
     pub(crate) fn color(&self, index: u8) -> Rgb8 {
         self.indexed
             .get(usize::from(index))
@@ -103,15 +119,15 @@ impl Palette {
     }
 
     pub(crate) fn reset_fg(&mut self) {
-        self.fg = DEFAULT_FG;
+        self.fg = self.defaults.foreground.unwrap_or(DEFAULT_FG);
     }
 
     pub(crate) fn reset_bg(&mut self) {
-        self.bg = DEFAULT_BG;
+        self.bg = self.defaults.background.unwrap_or(DEFAULT_BG);
     }
 
     pub(crate) fn reset_cursor(&mut self) {
-        self.cursor = DEFAULT_CURSOR;
+        self.cursor = self.defaults.cursor.unwrap_or(DEFAULT_CURSOR);
     }
 }
 

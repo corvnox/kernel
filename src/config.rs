@@ -61,3 +61,16 @@ impl Default for TerminalConfig {
         Self::new(80, 24)
     }
 }
+
+/// Optional initial colours for a terminal session.
+///
+/// Unspecified colours retain the standard kernel defaults.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct TerminalColors {
+    /// Default foreground colour.
+    pub foreground: Option<corvnox_types::Rgb8>,
+    /// Default background colour.
+    pub background: Option<corvnox_types::Rgb8>,
+    /// Default cursor colour.
+    pub cursor: Option<corvnox_types::Rgb8>,
+}
