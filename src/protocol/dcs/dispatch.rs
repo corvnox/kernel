@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! DCS hook/put/unhook/abort dispatch for query sequences.
+//! DCS hook/put/unhook/abort dispatch for query and Sixel sequences.
 
 use corvnox_vt::Params;
 
 use crate::engine::Engine;
+use crate::events::{CoreEvent, GraphicsEvent};
 
-use super::state::QueryKind;
+use super::state::CaptureKind;
 use super::{getcap, reqss};
 
 pub(crate) fn hook(
@@ -16,11 +17,21 @@ pub(crate) fn hook(
     private: Option<u8>,
     final_byte: u8,
 ) {
-    let kind = if final_byte == b'q' && private.is_none() && params.is_empty() {
-        if intermediates == b"+" {
-            Some(QueryKind::GetCap)
-        } else if intermediates == b"$" {
-            Some(QueryKind::Reqss)
+    let kind = if final_byte == b'q' && private.is_none() {
+        if intermediates.is_empty() {
+            if engine.policy.graphics {
+                Some(CaptureKind::Sixel([
+                    params.value(0, 0),
+                    params.value(1, 0),
+                    params.value(2, 0),
+                ]))
+            } else {
+                None
+            }
+        } else if params.is_empty() && intermediates == b"+" {
+            Some(CaptureKind::GetCap)
+        } else if params.is_empty() && intermediates == b"$" {
+            Some(CaptureKind::Reqss)
         } else {
             None
         }
@@ -28,7 +39,8 @@ pub(crate) fn hook(
         None
     };
     if let Some(kind) = kind {
-        engine.dcs.start(kind);
+        let graphics_limit = engine.policy.max_graphics_bytes;
+        engine.dcs.start(kind, graphics_limit);
     } else {
         engine.dcs.reset();
     }
@@ -47,7 +59,17 @@ pub(crate) fn unhook(engine: &mut Engine) {
         return;
     };
     match kind {
-        QueryKind::GetCap => getcap::dispatch(engine, &payload),
-        QueryKind::Reqss => reqss::dispatch(engine, &payload),
+        CaptureKind::GetCap => getcap::dispatch(engine, &payload),
+        CaptureKind::Reqss => reqss::dispatch(engine, &payload),
+        CaptureKind::Sixel(params) => {
+            let cursor = engine.screen.cursor();
+            engine
+                .events
+                .push(CoreEvent::Graphics(GraphicsEvent::Sixel {
+                    params,
+                    payload,
+                    cursor,
+                }));
+        }
     }
 }

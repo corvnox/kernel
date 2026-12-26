@@ -60,7 +60,13 @@ fn osc_52_and_escape_sequences_no_side_effects() {
     terminal.feed(b"\x1b]1337;File=inline=1:AAAA\x07");
     terminal.feed(b"\x1bPqAAAA\x1b\\");
     terminal.feed(b"\x1b_GAH4AAAA\x1b\\");
-    assert!(terminal.take_events().is_empty());
+    let events = terminal.take_events();
+    assert_eq!(events.len(), 3);
+    assert!(
+        events
+            .iter()
+            .all(|event| matches!(event, CoreEvent::Graphics(_)))
+    );
     assert!(terminal.take_replies().is_empty());
     assert_eq!(terminal.screen().row_text(0).trim_end(), "");
 }

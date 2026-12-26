@@ -5,6 +5,7 @@
 use corvnox_vt::{Params, Perform};
 
 use crate::engine::Engine;
+use crate::events::{CoreEvent, GraphicsEvent};
 use crate::protocol::{control, csi, dcs, esc, osc};
 
 impl Perform for Engine {
@@ -54,5 +55,29 @@ impl Perform for Engine {
 
     fn dcs_abort(&mut self) {
         dcs::abort(self);
+    }
+
+    fn apc_start(&mut self) {
+        self.apc
+            .start(self.policy.graphics, self.policy.max_graphics_bytes);
+    }
+
+    fn apc_put(&mut self, byte: u8) {
+        self.apc.put(byte);
+    }
+
+    fn apc_end(&mut self) {
+        let Some(payload) = self.apc.finish() else {
+            return;
+        };
+        let cursor = self.screen.cursor();
+        self.events.push(CoreEvent::Graphics(GraphicsEvent::Kitty {
+            payload,
+            cursor,
+        }));
+    }
+
+    fn apc_abort(&mut self) {
+        self.apc.abort();
     }
 }
