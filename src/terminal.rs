@@ -97,6 +97,7 @@ mod theme_tests {
                 foreground: Some(fg),
                 background: Some(bg),
                 cursor: Some(cursor),
+                ..TerminalColors::default()
             },
         );
 
