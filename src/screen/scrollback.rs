@@ -57,6 +57,10 @@ impl Scrollback {
         self.lines.len()
     }
 
+    pub(crate) fn row(&self, index: usize) -> Option<&ScrollRow> {
+        self.lines.get(index)
+    }
+
     pub(crate) fn take_rows(&mut self) -> VecDeque<ScrollRow> {
         core::mem::take(&mut self.lines)
     }
