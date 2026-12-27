@@ -82,4 +82,6 @@ pub struct TerminalColors {
     pub background: Option<corvnox_types::Rgb8>,
     /// Default cursor colour.
     pub cursor: Option<corvnox_types::Rgb8>,
+    /// Optional overrides for the 16 ANSI colours.
+    pub ansi: [Option<corvnox_types::Rgb8>; 16],
 }

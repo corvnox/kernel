@@ -55,6 +55,7 @@ impl Default for Palette {
 impl Palette {
     pub(crate) fn set_defaults(&mut self, colors: crate::config::TerminalColors) {
         self.defaults = colors;
+        self.reset_all_indexed();
         self.reset_fg();
         self.reset_bg();
         self.reset_cursor();
@@ -81,7 +82,7 @@ impl Palette {
     }
 
     pub(crate) fn reset_index(&mut self, index: u8) {
-        let default = default_indexed(index);
+        let default = configured_indexed(&self.defaults.ansi, index);
         self.set_index(index, default);
     }
 
@@ -90,7 +91,7 @@ impl Palette {
             let Ok(index) = u8::try_from(index) else {
                 continue;
             };
-            *slot = default_indexed(index);
+            *slot = configured_indexed(&self.defaults.ansi, index);
         }
     }
 
@@ -131,6 +132,13 @@ impl Palette {
     }
 }
 
+fn configured_indexed(ansi: &[Option<Rgb8>; 16], index: u8) -> Rgb8 {
+    ansi.get(usize::from(index))
+        .copied()
+        .flatten()
+        .unwrap_or_else(|| default_indexed(index))
+}
+
 fn default_indexed(index: u8) -> Rgb8 {
     match index {
         0..=15 => ANSI.get(usize::from(index)).copied().unwrap_or_default(),
@@ -155,5 +163,55 @@ fn default_indexed(index: u8) -> Rgb8 {
             let value = u8::try_from(gray.min(255)).unwrap_or(255);
             Rgb8::new(value, value, value)
         }
+    }
+}
+
+#[cfg(test)]
+mod ansi_theme_tests {
+    use super::*;
+    use crate::config::TerminalColors;
+
+    #[test]
+    fn custom_ansi_preserves_other_colors() {
+        let custom = Rgb8::new(138, 169, 255);
+        let original = Palette::default();
+        let mut palette = Palette::default();
+
+        palette.set_defaults(TerminalColors {
+            ansi: [Some(custom); 16],
+            ..TerminalColors::default()
+        });
+
+        for index in 0..16 {
+            assert_eq!(palette.color(index), custom);
+        }
+
+        for index in 16..=255 {
+            assert_eq!(palette.color(index), original.color(index));
+        }
+    }
+
+    #[test]
+    fn configured_ansi_survives_resets() {
+        let blue = Rgb8::new(138, 169, 255);
+        let temporary = Rgb8::new(255, 0, 0);
+        let mut palette = Palette::default();
+
+        palette.set_defaults(TerminalColors {
+            ansi: core::array::from_fn(|i| (i == 4).then_some(blue)),
+            ..TerminalColors::default()
+        });
+
+        palette.set_index(4, temporary);
+        palette.reset_index(4);
+        assert_eq!(palette.color(4), blue);
+
+        palette.set_index(4, temporary);
+        palette.reset_all_indexed();
+        assert_eq!(palette.color(4), blue);
+
+        palette.set_index(4, temporary);
+        palette.reset();
+        assert_eq!(palette.color(4), blue);
     }
 }
