@@ -104,6 +104,11 @@ impl Screen {
                 .scroll_down_rect(top, bottom, left, right, count, fill);
         } else {
             self.grid.scroll_down(top, bottom, count, fill);
+            if top == 0 && bottom == self.grid.rows.saturating_sub(1) {
+                let height = bottom.saturating_sub(top).saturating_add(1);
+                let moved = i32::try_from(count.min(height)).unwrap_or(i32::MAX);
+                self.scroll_delta = self.scroll_delta.saturating_add(moved);
+            }
         }
         self.damage.mark_full();
     }
@@ -140,10 +145,15 @@ impl Screen {
                 .scroll_up_rect(top, bottom, left, right, count, fill);
         } else {
             let removed = self.grid.scroll_up(top, bottom, count, fill);
-            if !self.alt_active() && top == 0 && bottom == self.grid.rows.saturating_sub(1) {
-                for (row, wrapped) in removed {
-                    self.scrollback.push_row(row, wrapped);
+            let full_screen = top == 0 && bottom == self.grid.rows.saturating_sub(1);
+            if full_screen && !self.alt_active() {
+                for (row, wrapped) in removed.iter() {
+                    self.scrollback.push_row(row.clone(), *wrapped);
                 }
+            }
+            if full_screen {
+                let moved = i32::try_from(removed.len()).unwrap_or(i32::MAX);
+                self.scroll_delta = self.scroll_delta.saturating_sub(moved);
             }
         }
         self.damage.mark_full();

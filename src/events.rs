@@ -95,6 +95,11 @@ pub enum CoreEvent {
     },
     /// Bounded raw graphics payload (OSC 1337, Sixel, Kitty APC).
     Graphics(GraphicsEvent),
+    /// Full-screen content scrolled: positive rows moved down, negative up.
+    Scroll {
+        /// Signed row delta to apply to scroll-anchored graphics placements.
+        delta_rows: i32,
+    },
 }
 
 /// Bounded FIFO queue of kernel events. Oldest events are dropped first.
@@ -114,6 +119,23 @@ impl EventQueue {
 
     pub(crate) fn push(&mut self, event: CoreEvent) {
         if self.cap == 0 {
+            return;
+        }
+        if let CoreEvent::Scroll { delta_rows } = event {
+            if delta_rows == 0 {
+                return;
+            }
+            if let Some(CoreEvent::Scroll { delta_rows: last }) = self.queue.back_mut() {
+                *last = last.saturating_add(delta_rows);
+                if *last == 0 {
+                    let _ = self.queue.pop_back();
+                }
+                return;
+            }
+            if self.queue.len() >= self.cap {
+                let _ = self.queue.pop_front();
+            }
+            self.queue.push_back(CoreEvent::Scroll { delta_rows });
             return;
         }
         if self.queue.len() >= self.cap {

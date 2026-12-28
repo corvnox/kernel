@@ -11,10 +11,12 @@ use crate::protocol::{control, csi, dcs, esc, osc};
 impl Perform for Engine {
     fn print(&mut self, ch: char) {
         self.screen.print_char(ch);
+        self.flush_scroll();
     }
 
     fn execute(&mut self, byte: u8) {
         control::execute(self, byte);
+        self.flush_scroll();
     }
 
     fn csi_dispatch(
@@ -25,10 +27,12 @@ impl Perform for Engine {
         final_byte: u8,
     ) {
         csi::dispatch(self, params, intermediates, private, final_byte);
+        self.flush_scroll();
     }
 
     fn esc_dispatch(&mut self, intermediates: &[u8], final_byte: u8) {
         esc::dispatch(self, intermediates, final_byte);
+        self.flush_scroll();
     }
 
     fn osc_dispatch(&mut self, number: u32, payload: &[u8]) {
@@ -51,6 +55,7 @@ impl Perform for Engine {
 
     fn dcs_unhook(&mut self) {
         dcs::unhook(self);
+        self.flush_scroll();
     }
 
     fn dcs_abort(&mut self) {

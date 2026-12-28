@@ -117,6 +117,13 @@ impl Engine {
         self.replies_this_feed = 0;
     }
 
+    pub(crate) fn flush_scroll(&mut self) {
+        let delta_rows = self.screen.take_scroll_delta();
+        if delta_rows != 0 && self.policy.scroll_events {
+            self.events.push(CoreEvent::Scroll { delta_rows });
+        }
+    }
+
     pub(crate) fn reply_budget_exhausted(&self) -> bool {
         self.replies_this_feed >= self.policy.max_replies_per_feed
     }

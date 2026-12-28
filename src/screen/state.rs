@@ -35,6 +35,7 @@ pub struct Screen {
     pub(crate) damage: Damage,
     pub(crate) modes: Modes,
     pub(crate) palette: Palette,
+    pub(crate) scroll_delta: i32,
 }
 
 impl Screen {
@@ -57,7 +58,13 @@ impl Screen {
             damage: Damage::new(rows),
             modes: Modes::default(),
             palette: Palette::default(),
+            scroll_delta: 0,
         }
+    }
+
+    /// Takes the accumulated full-screen scroll delta (positive = content down).
+    pub(crate) fn take_scroll_delta(&mut self) -> i32 {
+        core::mem::take(&mut self.scroll_delta)
     }
 
     /// Returns the grid dimensions in cells.

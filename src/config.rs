@@ -20,6 +20,8 @@ pub struct Policy {
     pub graphics: bool,
     /// Maximum bytes accepted for a single raw graphics payload.
     pub max_graphics_bytes: usize,
+    /// Emit [`crate::CoreEvent::Scroll`] events for full-screen scrolls.
+    pub scroll_events: bool,
 }
 
 impl Default for Policy {
@@ -29,6 +31,7 @@ impl Default for Policy {
             max_replies_per_feed: 32,
             graphics: true,
             max_graphics_bytes: 8 * 1024 * 1024,
+            scroll_events: false,
         }
     }
 }
