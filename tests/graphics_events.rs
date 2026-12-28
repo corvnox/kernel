@@ -144,7 +144,7 @@ fn aborted_apc_and_dcs_emit_no_graphics_events() {
     terminal.feed(b"\x1bPqAAAA\x18");
     terminal.feed(b"\x1bP1;2qBBBB\x1b7");
     terminal.feed(b"\x1b_GAH4AAAA\x18");
-    terminal.feed(b"\x1b_Gi=1;AAAA\x1b[2J");
+    terminal.feed(b"\x1b_Gi=1;AAAA\x1b[1;1H");
     assert!(terminal.take_events().is_empty());
     assert!(terminal.take_replies().is_empty());
 
@@ -329,4 +329,29 @@ fn default_limits_forward_large_payloads() {
             cursor: CellPos::new(0, 0),
         }]
     );
+}
+
+#[test]
+fn full_display_erase_and_hard_reset_emit_graphics_clear() {
+    let mut full = term(8, 2);
+    full.feed(b"\x1b[2J");
+    assert_eq!(graphics(&mut full), vec![GraphicsEvent::Clear]);
+
+    let mut scrollback = term(8, 2);
+    scrollback.feed(b"\x1b[3J");
+    assert_eq!(graphics(&mut scrollback), vec![GraphicsEvent::Clear]);
+
+    let mut partial = term(8, 2);
+    partial.feed(b"\x1b[1J");
+    assert!(graphics(&mut partial).is_empty());
+
+    let mut reset = term(8, 2);
+    reset.feed(b"\x1bc");
+    assert_eq!(graphics(&mut reset), vec![GraphicsEvent::Clear]);
+
+    let mut config = TerminalConfig::new(8, 2);
+    config.policy.graphics = false;
+    let mut disabled = Terminal::new(config);
+    disabled.feed(b"\x1b[2J");
+    assert!(disabled.take_events().is_empty());
 }

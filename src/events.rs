@@ -47,6 +47,8 @@ pub enum GraphicsEvent {
         /// Screen cursor when the APC completed.
         cursor: CellPos,
     },
+    /// Full display erase or hard reset: drop all image placements/images.
+    Clear,
 }
 
 /// Events emitted by the kernel for a host or session to handle.

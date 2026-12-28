@@ -3,6 +3,7 @@
 //! ESC sequence handlers.
 
 use crate::engine::Engine;
+use crate::events::{CoreEvent, GraphicsEvent};
 
 pub(crate) fn dispatch(engine: &mut Engine, intermediates: &[u8], final_byte: u8) {
     if intermediates.is_empty() {
@@ -16,7 +17,14 @@ pub(crate) fn dispatch(engine: &mut Engine, intermediates: &[u8], final_byte: u8
             }
             b'H' => engine.screen.set_tab_stop(),
             b'M' => engine.screen.reverse_index(),
-            b'c' => engine.screen.reset_hard(),
+            b'c' => {
+                engine.screen.reset_hard();
+                if engine.policy.graphics {
+                    engine
+                        .events
+                        .push(CoreEvent::Graphics(GraphicsEvent::Clear));
+                }
+            }
             b'=' => engine.screen.modes.application_keypad = true,
             b'>' => engine.screen.modes.application_keypad = false,
             b'Z' => crate::protocol::csi::send_da1(engine),
