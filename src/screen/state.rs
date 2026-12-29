@@ -7,6 +7,7 @@ use alloc::string::String;
 use corvnox_text::ClusterTable;
 use corvnox_types::{Attrs, CellPos, CellSize, Rgb8};
 
+use crate::config::TerminalColors;
 use crate::screen::cell::Cell;
 use crate::screen::charset::Charsets;
 use crate::screen::cursor::SavedCursor;
@@ -143,7 +144,8 @@ impl Screen {
         self.palette.color(index)
     }
 
-    pub(crate) fn set_initial_colors(&mut self, colors: crate::config::TerminalColors) {
+    /// Replaces the palette defaults used after resets (internal constructor helper).
+    pub(crate) fn set_initial_colors(&mut self, colors: TerminalColors) {
         self.palette.set_defaults(colors);
     }
 

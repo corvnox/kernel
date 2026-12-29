@@ -2,6 +2,7 @@
 
 //! Kernel configuration and policy defaults.
 
+use corvnox_types::Rgb8;
 use corvnox_vt::ParserLimits;
 
 /// Maximum grid columns accepted from configuration (trusted-bound cap).
@@ -77,11 +78,11 @@ impl Default for TerminalConfig {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct TerminalColors {
     /// Default foreground colour.
-    pub foreground: Option<corvnox_types::Rgb8>,
+    pub foreground: Option<Rgb8>,
     /// Default background colour.
-    pub background: Option<corvnox_types::Rgb8>,
+    pub background: Option<Rgb8>,
     /// Default cursor colour.
-    pub cursor: Option<corvnox_types::Rgb8>,
+    pub cursor: Option<Rgb8>,
     /// Optional overrides for the 16 ANSI colours.
-    pub ansi: [Option<corvnox_types::Rgb8>; 16],
+    pub ansi: [Option<Rgb8>; 16],
 }

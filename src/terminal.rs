@@ -6,7 +6,7 @@ use alloc::vec::Vec;
 
 use corvnox_vt::Parser;
 
-use crate::config::{MAX_COLS, MAX_ROWS, TerminalConfig};
+use crate::config::{MAX_COLS, MAX_ROWS, TerminalColors, TerminalConfig};
 use crate::engine::Engine;
 use crate::events::CoreEvent;
 use crate::screen::{Modes, Screen};
@@ -32,7 +32,7 @@ impl Terminal {
 
     /// Creates a terminal with personalised initial colours.
     #[must_use]
-    pub fn with_colors(config: TerminalConfig, colors: crate::config::TerminalColors) -> Self {
+    pub fn with_colors(config: TerminalConfig, colors: TerminalColors) -> Self {
         let mut terminal = Self::new(config);
         terminal.engine.screen.set_initial_colors(colors);
         terminal
