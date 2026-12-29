@@ -21,6 +21,6 @@ mod style;
 mod terminal;
 
 pub use config::{Policy, TerminalConfig};
-pub use events::{CoreEvent, ShellMarkKind};
+pub use events::{CoreEvent, GraphicsEvent, ShellMarkKind};
 pub use screen::{Cell, CellWidth, DEFAULT_SCROLLBACK_LINES, Damage, Modes, MouseMode, Screen};
 pub use terminal::Terminal;

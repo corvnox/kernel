@@ -16,6 +16,12 @@ pub struct Policy {
     pub decrqcra: bool,
     /// Maximum replies accepted per `Terminal::feed` call (burst amplification cap).
     pub max_replies_per_feed: usize,
+    /// Forward bounded raw graphics payloads (OSC 1337, Sixel, Kitty APC).
+    pub graphics: bool,
+    /// Maximum bytes accepted for a single raw graphics payload.
+    pub max_graphics_bytes: usize,
+    /// Emit [`crate::CoreEvent::Scroll`] events for full-screen scrolls.
+    pub scroll_events: bool,
 }
 
 impl Default for Policy {
@@ -23,6 +29,9 @@ impl Default for Policy {
         Self {
             decrqcra: false,
             max_replies_per_feed: 32,
+            graphics: true,
+            max_graphics_bytes: 8 * 1024 * 1024,
+            scroll_events: false,
         }
     }
 }

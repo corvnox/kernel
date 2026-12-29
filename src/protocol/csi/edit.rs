@@ -5,12 +5,21 @@
 use corvnox_vt::Params;
 
 use crate::engine::Engine;
+use crate::events::{CoreEvent, GraphicsEvent};
 
 use super::param::arg;
 
 pub(crate) fn dispatch_erase(engine: &mut Engine, params: &Params, final_byte: u8) {
     match final_byte {
-        b'J' => engine.screen.erase_display(params.value(0, 0)),
+        b'J' => {
+            let mode = params.value(0, 0);
+            engine.screen.erase_display(mode);
+            if engine.policy.graphics && matches!(mode, 2 | 3) {
+                engine
+                    .events
+                    .push(CoreEvent::Graphics(GraphicsEvent::Clear));
+            }
+        }
         b'K' => engine.screen.erase_line(params.value(0, 0)),
         b'X' => engine.screen.erase_chars(arg(params, 0, 1).max(1)),
         _ => {}

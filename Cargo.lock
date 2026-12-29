@@ -14,7 +14,6 @@ dependencies = [
 [[package]]
 name = "corvnox-text"
 version = "0.1.0"
-source = "git+https://github.com/corvnox/libs#175f3abf5d4fec3f08c65cdd5e8b1af67883f1ee"
 dependencies = [
  "corvnox-types",
 ]
@@ -22,12 +21,10 @@ dependencies = [
 [[package]]
 name = "corvnox-types"
 version = "0.1.0"
-source = "git+https://github.com/corvnox/libs#175f3abf5d4fec3f08c65cdd5e8b1af67883f1ee"
 
 [[package]]
 name = "corvnox-vt"
 version = "0.1.0"
-source = "git+https://github.com/corvnox/libs#175f3abf5d4fec3f08c65cdd5e8b1af67883f1ee"
 dependencies = [
  "corvnox-text",
 ]

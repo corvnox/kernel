@@ -2,7 +2,7 @@
 
 mod support;
 
-use corvnox_kernel::{Terminal, TerminalConfig};
+use corvnox_kernel::{CoreEvent, GraphicsEvent, Terminal, TerminalConfig};
 use corvnox_types::{AttrFlags, CellPos, ColorSpec, Rgb8};
 
 use support::{ModeSnapshot, Snapshot, assert_chunk_invariant, snapshot};
@@ -47,7 +47,7 @@ fn ris_resets_screen_scrollback_modes_and_palette() {
             modes: ModeSnapshot::default(),
             wrapped: vec![false, false, false],
             scrollback_len: 0,
-            events: vec![],
+            events: vec![CoreEvent::Graphics(GraphicsEvent::Clear)],
             replies: expected_replies(),
         }
     );

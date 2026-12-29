@@ -71,6 +71,7 @@ impl Screen {
         self.damage = Damage::new(rows);
         self.modes = Modes::default();
         self.palette = crate::style::Palette::default();
+        self.scroll_delta = 0;
     }
 
     pub(crate) fn soft_reset(&mut self) {

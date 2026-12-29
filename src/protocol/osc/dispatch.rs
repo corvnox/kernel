@@ -3,7 +3,7 @@
 //! OSC dispatch into policy events and palette operations.
 
 use crate::engine::Engine;
-use crate::events::{CoreEvent, ShellMarkKind};
+use crate::events::{CoreEvent, GraphicsEvent, ShellMarkKind};
 
 use super::{color, handlers};
 
@@ -27,6 +27,7 @@ pub(crate) fn dispatch(engine: &mut Engine, number: u32, payload: &[u8]) {
         52 => handle_clipboard(engine, payload),
         133 => handle_shell_mark(engine, payload),
         777 => handlers::handle_777(engine, payload),
+        1337 => handle_iterm2_graphics(engine, payload),
         _ => {}
     }
 }
@@ -76,6 +77,19 @@ fn handle_shell_mark(engine: &mut Engine, payload: &[u8]) {
         None
     };
     engine.events.push(CoreEvent::ShellMark { kind, exit_code });
+}
+
+fn handle_iterm2_graphics(engine: &mut Engine, payload: &[u8]) {
+    if !engine.policy.graphics || payload.len() > engine.policy.max_graphics_bytes {
+        return;
+    }
+    let cursor = engine.screen.cursor();
+    engine
+        .events
+        .push(CoreEvent::Graphics(GraphicsEvent::Iterm2 {
+            payload: payload.to_vec(),
+            cursor,
+        }));
 }
 
 fn valid_clipboard_selection(selection: u8) -> bool {

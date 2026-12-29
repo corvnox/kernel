@@ -131,7 +131,7 @@ fn decrqss_margins_and_cursor_style() {
 #[test]
 fn non_query_dcs_and_apc_remain_noops() {
     let mut terminal = term(8, 2);
-    terminal.feed(b"\x1bPqAAAA\x1b\\");
+    terminal.feed(b"\x1bP?qAAAA\x1b\\");
     terminal.feed(b"\x1bP?1;2pXYZ\x1b\\");
     terminal.feed(b"\x1bP0$qm\x1b\\");
     terminal.feed(b"\x1bP?$qm\x1b\\");

@@ -18,6 +18,11 @@ corvnox-types = { git = "https://github.com/corvnox/libs", package = "corvnox-ty
 corvnox-text = { git = "https://github.com/corvnox/libs", package = "corvnox-text" }
 corvnox-vt = { git = "https://github.com/corvnox/libs", package = "corvnox-vt" }
 
+[patch."https://github.com/corvnox/libs"]
+corvnox-types = { path = "../libs/types" }
+corvnox-text = { path = "../libs/text" }
+corvnox-vt = { path = "../libs/vt" }
+
 [[bench]]
 name = "screen"
 harness = false
