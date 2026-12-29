@@ -127,12 +127,6 @@ impl Screen {
         self.saved_main.is_some()
     }
 
-    /// Returns the number of stored scrollback lines.
-    #[must_use]
-    pub fn scrollback_len(&self) -> usize {
-        self.scrollback.len()
-    }
-
     /// Returns current row damage information.
     #[must_use]
     pub fn damage(&self) -> &Damage {
