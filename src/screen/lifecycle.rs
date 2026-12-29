@@ -70,7 +70,7 @@ impl Screen {
         self.scrollback = Scrollback::new(scrollback_lines);
         self.damage = Damage::new(rows);
         self.modes = Modes::default();
-        self.palette = crate::style::Palette::default();
+        self.palette.reset();
         self.scroll_delta = 0;
     }
 

@@ -7,6 +7,7 @@ use alloc::string::String;
 use corvnox_text::ClusterTable;
 use corvnox_types::{Attrs, CellPos, CellSize, Rgb8};
 
+use crate::config::TerminalColors;
 use crate::screen::cell::Cell;
 use crate::screen::charset::Charsets;
 use crate::screen::cursor::SavedCursor;
@@ -141,6 +142,11 @@ impl Screen {
     #[must_use]
     pub fn palette_color(&self, index: u8) -> Rgb8 {
         self.palette.color(index)
+    }
+
+    /// Replaces the palette defaults used after resets (internal constructor helper).
+    pub(crate) fn set_initial_colors(&mut self, colors: TerminalColors) {
+        self.palette.set_defaults(colors);
     }
 
     /// Returns the current default foreground colour (OSC 10).

@@ -4,6 +4,8 @@
 
 use corvnox_types::Rgb8;
 
+use crate::config::TerminalColors;
+
 const ANSI: [Rgb8; 16] = [
     Rgb8::new(0x00, 0x00, 0x00),
     Rgb8::new(0xcd, 0x00, 0x00),
@@ -35,6 +37,7 @@ pub(crate) struct Palette {
     fg: Rgb8,
     bg: Rgb8,
     cursor: Rgb8,
+    defaults: TerminalColors,
 }
 
 impl Default for Palette {
@@ -44,6 +47,7 @@ impl Default for Palette {
             fg: DEFAULT_FG,
             bg: DEFAULT_BG,
             cursor: DEFAULT_CURSOR,
+            defaults: TerminalColors::default(),
         };
         palette.reset_all_indexed();
         palette
@@ -51,6 +55,21 @@ impl Default for Palette {
 }
 
 impl Palette {
+    pub(crate) fn set_defaults(&mut self, colors: TerminalColors) {
+        self.defaults = colors;
+        self.reset_all_indexed();
+        self.reset_fg();
+        self.reset_bg();
+        self.reset_cursor();
+    }
+
+    pub(crate) fn reset(&mut self) {
+        self.reset_all_indexed();
+        self.reset_fg();
+        self.reset_bg();
+        self.reset_cursor();
+    }
+
     pub(crate) fn color(&self, index: u8) -> Rgb8 {
         self.indexed
             .get(usize::from(index))
@@ -65,7 +84,7 @@ impl Palette {
     }
 
     pub(crate) fn reset_index(&mut self, index: u8) {
-        let default = default_indexed(index);
+        let default = configured_indexed(&self.defaults.ansi, index);
         self.set_index(index, default);
     }
 
@@ -74,7 +93,7 @@ impl Palette {
             let Ok(index) = u8::try_from(index) else {
                 continue;
             };
-            *slot = default_indexed(index);
+            *slot = configured_indexed(&self.defaults.ansi, index);
         }
     }
 
@@ -103,16 +122,23 @@ impl Palette {
     }
 
     pub(crate) fn reset_fg(&mut self) {
-        self.fg = DEFAULT_FG;
+        self.fg = self.defaults.foreground.unwrap_or(DEFAULT_FG);
     }
 
     pub(crate) fn reset_bg(&mut self) {
-        self.bg = DEFAULT_BG;
+        self.bg = self.defaults.background.unwrap_or(DEFAULT_BG);
     }
 
     pub(crate) fn reset_cursor(&mut self) {
-        self.cursor = DEFAULT_CURSOR;
+        self.cursor = self.defaults.cursor.unwrap_or(DEFAULT_CURSOR);
     }
+}
+
+fn configured_indexed(ansi: &[Option<Rgb8>; 16], index: u8) -> Rgb8 {
+    ansi.get(usize::from(index))
+        .copied()
+        .flatten()
+        .unwrap_or_else(|| default_indexed(index))
 }
 
 fn default_indexed(index: u8) -> Rgb8 {
