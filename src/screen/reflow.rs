@@ -41,17 +41,6 @@ fn reflow_combined(
     let old_pending = main.pending_wrap;
     let sb_len = old_sb.len();
     let cursor_row = sb_len.saturating_add(old_cursor.row);
-    let mut grid_has_content = false;
-    for row in 0..old_rows {
-        if main
-            .row_slice(row)
-            .map(|cells| trimmed_len(cells) > 0)
-            .unwrap_or(false)
-        {
-            grid_has_content = true;
-            break;
-        }
-    }
     let cap = new_rows.saturating_add(max_lines);
     let mut packer = Packer::new(new_cols, cap, old_pending);
     let mut line: Vec<Cell> = Vec::new();
@@ -111,24 +100,30 @@ fn reflow_combined(
     }
 
     let (mut kept, mut produced_total, cursor_map) = packer.finish();
-    if grid_has_content {
-        while produced_total > new_rows {
-            let trailing_blank = kept
-                .back()
-                .map(|row| trimmed_len(&row.cells) == 0)
-                .unwrap_or(false);
-            if !trailing_blank {
-                break;
-            }
-            let _ = kept.pop_back();
-            produced_total = produced_total.saturating_sub(1);
+    while produced_total > new_rows {
+        let trailing_blank = kept
+            .back()
+            .map(|row| trimmed_len(&row.cells) == 0)
+            .unwrap_or(false);
+        if !trailing_blank {
+            break;
         }
+        let _ = kept.pop_back();
+        produced_total = produced_total.saturating_sub(1);
     }
-    let grid_start_abs = produced_total.saturating_sub(new_rows);
     let scroll_count = kept.len().saturating_sub(new_rows);
+    let grid_start_abs = scroll_count;
     let mut new_lines: VecDeque<ScrollRow> = VecDeque::new();
+    let mut saw_content = false;
     for _ in 0..scroll_count {
-        if let Some(row) = kept.pop_front() {
+        let Some(row) = kept.pop_front() else {
+            break;
+        };
+        let blank = trimmed_len(&row.cells) == 0;
+        if !blank {
+            saw_content = true;
+        }
+        if saw_content || !blank {
             new_lines.push_back(ScrollRow {
                 cells: row.cells,
                 wrapped: row.wrapped,

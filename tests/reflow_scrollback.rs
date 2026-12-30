@@ -122,6 +122,32 @@ fn zero_scrollback_keeps_only_the_visible_reflowed_rows() {
 }
 
 #[test]
+fn blank_shrink_and_leading_blank_rows_do_not_pad_scrollback() {
+    let mut blank = term(5, 8, 10);
+    blank.resize(5, 4);
+    assert_eq!(blank.screen().scrollback_len(), 0);
+    assert_eq!(row_text(&blank, 0), "");
+
+    let mut leading = term(5, 8, 10);
+    for _ in 0..7 {
+        leading.feed_str("\r\n");
+    }
+    leading.feed_str("x");
+    leading.resize(5, 4);
+    assert_eq!(leading.screen().scrollback_len(), 0);
+    assert_eq!(row_text(&leading, 0), "");
+    assert_eq!(row_text(&leading, 2), "");
+    assert_eq!(row_text(&leading, 3), "x");
+
+    let mut top = term(5, 8, 10);
+    top.feed_str("hello\r\nworld");
+    top.resize(5, 2);
+    assert_eq!(top.screen().scrollback_len(), 0);
+    assert_eq!(row_text(&top, 0), "hello");
+    assert_eq!(row_text(&top, 1), "world");
+}
+
+#[test]
 fn scrollback_and_reflow_respect_cap_and_wide_invariants() {
     let mut terminal = term(6, 2, 2);
     terminal.feed_str("a中bcd\r\n123456\r\nxy中z");
