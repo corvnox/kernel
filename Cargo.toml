@@ -34,3 +34,79 @@ harness = false
 [[bench]]
 name = "input"
 harness = false
+
+[[test]]
+name = "graphics_events"
+path = "tests/graphics_events/mod.rs"
+
+[[test]]
+name = "horizontal_margins_scroll"
+path = "tests/horizontal_margins_scroll/mod.rs"
+
+[[test]]
+name = "osc"
+path = "tests/osc/mod.rs"
+
+[[test]]
+name = "horizontal_margins"
+path = "tests/horizontal_margins/mod.rs"
+
+[[test]]
+name = "golden_sgr_queries"
+path = "tests/golden_sgr_queries/mod.rs"
+
+[[test]]
+name = "golden_cursor_margins"
+path = "tests/golden_cursor_margins/mod.rs"
+
+[[test]]
+name = "golden_osc"
+path = "tests/golden_osc/mod.rs"
+
+[[test]]
+name = "scrollback_view"
+path = "tests/scrollback_view/mod.rs"
+
+[[test]]
+name = "reflow_scrollback"
+path = "tests/reflow_scrollback/mod.rs"
+
+[[test]]
+name = "decrqcra"
+path = "tests/decrqcra/mod.rs"
+
+[[test]]
+name = "reflow_wrap"
+path = "tests/reflow_wrap/mod.rs"
+
+[[test]]
+name = "dcs_reqss"
+path = "tests/dcs_reqss/mod.rs"
+
+[[test]]
+name = "decrqcra_screen"
+path = "tests/decrqcra_screen/mod.rs"
+
+[[test]]
+name = "modes_and_alt"
+path = "tests/modes_and_alt/mod.rs"
+
+[[test]]
+name = "text_and_editing"
+path = "tests/text_and_editing/mod.rs"
+
+[[test]]
+name = "properties"
+path = "tests/properties/mod.rs"
+
+[[test]]
+name = "decrqcra_limits"
+path = "tests/decrqcra_limits/mod.rs"
+
+[[test]]
+name = "reflow_lifecycle"
+path = "tests/reflow_lifecycle/mod.rs"
+
+[[test]]
+name = "dcs_getcap"
+path = "tests/dcs_getcap/mod.rs"
