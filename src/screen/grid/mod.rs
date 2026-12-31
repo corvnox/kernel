@@ -11,5 +11,5 @@ mod tabs;
 mod wrapped;
 
 pub(crate) use model::Grid;
-pub(crate) use reflow::{CursorMap, Packer, trimmed_len};
+pub(crate) use reflow::{CursorMap, Packer, ReflowRow, trimmed_len};
 pub(crate) use resize::repair_cells;
